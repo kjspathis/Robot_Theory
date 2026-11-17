@@ -201,3 +201,35 @@ Simulators are used to train and test robot software before it touches hardware.
 simulated and real physics (contact, friction, motor dynamics, sensor noise, latency) is the
 **sim-to-real gap**. The standard tools against it are domain randomization (randomize masses,
 frictions, positions, lighting), accurate actuator models, and system identification.
+
+## 0.12 From controller to learned policy
+
+A **policy** is the same thing as a controller: a function called at every control step that maps
+what the robot knows now (the **observation** o) to what it should do (the **action** a):
+
+  a_t = π(o_t)
+
+Control theory says "controller" or "control law", machine learning says "policy". What you
+physically hold depends on the kind:
+
+| policy | maths | what is in your hands |
+|---|---|---|
+| PD servo | τ = k_p (q* − q) − k_d q̇ | two numbers per joint |
+| linear (e.g. LQR) | a = −K o | one matrix K |
+| scripted (demo 2, the demo 3 teacher) | waypoints / `if`s + IK | code |
+| neural network (demo 3 student) | a = W₃ σ(W₂ σ(W₁ o + b₁) + b₂) + b₃ | a file of weight matrices (`policy.pt`) |
+
+**Ways to get a neural policy:**
+* **Imitation learning / behavior cloning:** record (o, a) pairs from a teacher (a person
+  tele-operating the robot, or a script) and fit the network by regression, min ‖π_θ(o) − a‖².
+  Simple, but it suffers from **covariate shift**: the student's small errors take it to states the
+  teacher never showed, where it has no data. **DAgger** fixes this by letting the student drive
+  and asking the teacher to label the states the student actually visits. Demo 3 shows both,
+  0/100 → 99/100.
+* **Reinforcement learning:** no teacher, only a score (reward) per step. The algorithm (e.g. PPO)
+  adjusts the weights to maximise the expected total reward. It needs millions of trials, hence
+  batched GPU simulators (§0.9).
+
+**Deployment** is the same loop as in simulation: read the sensors, build o, run the network
+(well under a millisecond), send a to the robot's controller. Only `mj_step` is replaced by the
+real world, which is where the sim-to-real gap (§0.11) appears.

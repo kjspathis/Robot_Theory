@@ -26,10 +26,10 @@ the same 50 Hz control rate and the same success test. Only the simulator API di
 |---|---|---|---|
 | install size | `pip install mujoco` (~60 MB) | `pip install genesis-world` (~1–1.5 GB) + PyTorch (whole env 9.6 GB with CUDA libs) | container ~15–20 GB |
 | startup | instant | scene build ≈ 5 s (first ever ≈ 60 s: JIT compile) | ~1 min (first run 10+ min) |
-| pick-and-place, 1 env, 11.6 s simulated | **1.0 s** (1.5 s with video) | 2.0 s with video | not run yet |
+| pick-and-place, 1 env, 11.6 s simulated | **0.2 s** (0.7 s with video) | 2.0 s with video | not run yet |
 | 16 envs | (loop over 16 `MjData`) | 3.2 s, 16/16 success | — |
 | 64 envs | — | 7.6 s, 64/64 success | — |
-| result | success, 0.4 cm placement error | 64/64 success, 0.4–0.5 cm error | — |
+| result | success, 0.6 cm placement error | 64/64 success, 0.4–0.5 cm error | — |
 | runs on this server | ✓ | ✓ CPU only (GPU needs driver ≥ 545) | ✗ needs a container runtime |
 
 ## Strengths and weaknesses

@@ -65,12 +65,18 @@ WAYPOINTS = [
 # ===============================================================================================
 # 1) Build the model: load the Menagerie Panda scene and add things to it with MjSpec.
 # ===============================================================================================
-def build_model() -> mujoco.MjModel:
+def build_model(gravity_compensation: bool = False) -> mujoco.MjModel:
     if not os.path.exists(PANDA_SCENE):
         raise FileNotFoundError(f"{PANDA_SCENE} not found -- run setup/get_assets.sh first")
     spec = mujoco.MjSpec.from_file(PANDA_SCENE)
     spec.option.timestep = 0.002  # 500 Hz physics
     spec.visual.global_.offwidth, spec.visual.global_.offheight = 960, 540  # offscreen video size
+    if gravity_compensation:
+        # Cancel gravity on the robot's links, like the real Franka's controller does internally.
+        # (Off in this demo, so you can see the PD steady-state error; demo 03 turns it on.)
+        for name in ("link1", "link2", "link3", "link4", "link5", "link6", "link7",
+                     "hand", "left_finger", "right_finger"):
+            spec.body(name).gravcomp = 1.0
 
     # A site is a massless, non-colliding reference frame. Put one between the fingertips: this is
     # the point we will control with IK (the "TCP" / end-effector).
@@ -89,6 +95,7 @@ def build_model() -> mujoco.MjModel:
 
     # A translucent green marker showing where the cube should go (visual only: contype=0).
     goal = spec.worldbody.add_geom()
+    goal.name = "goal"
     goal.type, goal.size = mujoco.mjtGeom.mjGEOM_BOX, [CUBE_SIZE / 2 + 0.005, CUBE_SIZE / 2 + 0.005, 0.001]
     goal.pos, goal.rgba = [CUBE_GOAL[0], CUBE_GOAL[1], 0.001], [0.1, 0.9, 0.2, 0.5]
     goal.contype = goal.conaffinity = 0
@@ -149,7 +156,10 @@ class PandaIK:
             JJt = J @ J.T + (damping**2) * np.eye(6)
             J_pinv = J.T @ np.linalg.inv(JJt)                # damped pseudo-inverse, 7x6
             dq_task = J_pinv @ err
-            dq_null = (np.eye(7) - J_pinv @ J) @ (null_gain * (HOME_Q - q))  # doesn't move the TCP
+            # Null-space projector: joint motions that leave the TCP where it is. It must use the EXACT
+            # pseudo-inverse; with the damped one it leaks ~1 mm of TCP motion per solve.
+            N = np.eye(7) - np.linalg.pinv(J) @ J
+            dq_null = N @ (null_gain * (HOME_Q - q))
             q = np.clip(q + dq_task + dq_null, self.q_lo, self.q_hi)
         return q, np.linalg.norm(err[:3])
 
