@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Robot_Theory ---
+# Downloaded simulators, model assets, caches, temp files (large, re-creatable with setup/*.sh)
+.sim_tools/
+# Videos / plots produced by the demos
+outputs/
+*.mp4

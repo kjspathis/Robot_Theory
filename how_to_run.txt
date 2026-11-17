@@ -1,0 +1,6 @@
+cd /gpu-data3/kspathis/Robot_Theory
+source setup/env.sh                                    # always first
+python 1_mujoco/01_hello_mujoco.py
+python 1_mujoco/02_panda_pick_place.py
+python 2_genesis/01_hello_genesis.py
+python 2_genesis/02_panda_pick_place.py --n-envs 4
