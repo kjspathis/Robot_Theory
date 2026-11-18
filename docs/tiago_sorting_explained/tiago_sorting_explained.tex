@@ -1,0 +1,1057 @@
+% !TEX program = xelatex
+% Compile (from this folder): latexmk -xelatex -interaction=nonstopmode tiago_sorting_explained.tex
+% Built on docs/rp_template.tex (layout and macros unchanged). Figures and numbers: make_figures.py -> fig/.
+
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{iftex}
+\usepackage{fix-cm}
+\ifPDFTeX
+  \PackageError{research-template}{Use XeLaTeX or LuaLaTeX}{Greek Unicode text requires a Unicode engine.}
+\fi
+\usetheme[progressbar=none,block=transparent]{metropolis}
+\usepackage{fontspec}
+\usepackage[english,greek]{babel}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+% Explicit fonts include Greek and ship with TeX Live / MacTeX.
+\setsansfont{FiraSans-Regular.otf}[
+  BoldFont=FiraSans-Bold.otf,
+  ItalicFont=FiraSans-Italic.otf,
+  BoldItalicFont=FiraSans-BoldItalic.otf]
+\setmainfont{FiraSans-Regular.otf}[
+  BoldFont=FiraSans-Bold.otf,
+  ItalicFont=FiraSans-Italic.otf,
+  BoldItalicFont=FiraSans-BoldItalic.otf]
+
+\definecolor{TextSlate}{HTML}{26323B}
+\definecolor{ResearchBlue}{HTML}{245D70}
+\definecolor{AccentCopper}{HTML}{A4513D}
+\definecolor{MutedInk}{HTML}{56626D}
+\definecolor{RuleGrey}{HTML}{CCD4D8}
+\setbeamercolor{normal text}{fg=TextSlate,bg=white}
+\setbeamercolor{frametitle}{bg=white,fg=TextSlate}
+\setbeamercolor{alerted text}{fg=AccentCopper}
+\setbeamercolor{block title}{bg=white,fg=ResearchBlue}
+\setbeamercolor{block body}{bg=white,fg=TextSlate}
+\setbeamercolor{block title alerted}{bg=white,fg=AccentCopper}
+\setbeamercolor{block body alerted}{bg=white,fg=TextSlate}
+\setbeamercolor{block title example}{bg=white,fg=ResearchBlue}
+\setbeamercolor{block body example}{bg=white,fg=TextSlate}
+\setbeamercolor{palette primary}{bg=ResearchBlue,fg=white}
+\setbeamercolor{footline}{fg=MutedInk,bg=white}
+\setbeamerfont{title}{size=\fontsize{25}{29}\selectfont,series=\bfseries}
+\setbeamerfont{frametitle}{size=\fontsize{13}{15}\selectfont,series=\bfseries}
+\setbeamerfont{block title}{size=\fontsize{9.2}{11}\selectfont,series=\bfseries}
+\setbeamerfont{block body}{size=\small}
+\setbeamerfont{block title alerted}{parent=block title}
+\setbeamerfont{block body alerted}{parent=block body}
+\setbeamerfont{block title example}{parent=block title}
+\setbeamerfont{block body example}{parent=block body}
+\setbeamerfont{footline}{size=\scriptsize}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frame numbering}[fraction]
+% Keep the same type family; slightly enlarge dense tables, metadata and sources.
+\linespread{1.0}
+\renewcommand{\small}{\fontsize{9.2}{11}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{8.5}{10.2}\selectfont}
+\renewcommand{\scriptsize}{\fontsize{7.5}{9}\selectfont}
+\setlength{\parskip}{0pt}
+\setlength{\heavyrulewidth}{0.45pt}
+\setlength{\lightrulewidth}{0.3pt}
+\setlength{\cmidrulewidth}{0.3pt}
+
+% A common grid aligns the title, content, diagrams, tables and source footer.
+\newlength{\SlideMargin}
+\newlength{\SlideWidth}
+\newlength{\ReviewProgress}
+\setlength{\SlideMargin}{1cm}
+\setlength{\SlideWidth}{\dimexpr\paperwidth-2\SlideMargin\relax}
+\setbeamersize{text margin left=\SlideMargin,text margin right=\SlideMargin}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,sep=0pt,vmode,
+    leftskip=\SlideMargin,rightskip=\SlideMargin]{frametitle}
+    \vskip0.24cm
+    \noindent{\usebeamerfont{frametitle}\strut\insertframetitle\strut\par}
+    \vskip0.10cm
+    \nointerlineskip
+    \setlength{\ReviewProgress}{%
+      \SlideWidth * \ratio{\insertframenumber pt}{\inserttotalframenumber pt}}
+    \noindent\begin{tikzpicture}
+      \draw[RuleGrey,line width=0.35pt]
+        (0.35pt,0) -- (\dimexpr\SlideWidth-0.35pt\relax,0);
+      \draw[AccentCopper,line width=0.7pt]
+        (0.35pt,0) -- (\dimexpr\ReviewProgress-0.35pt\relax,0);
+    \end{tikzpicture}\par
+    \vskip0.015cm
+  \end{beamercolorbox}}
+
+% Open sections: a colored heading, a fine rule, then unboxed text.
+\newcommand{\ReviewBlockBegin}[1]{%
+  \par\vspace{0.14cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=0pt]{block title#1}
+    \usebeamerfont*{block title#1}\strut\insertblocktitle\par
+    \vspace{0.025cm}
+    {\color{RuleGrey}\hrule height 0.35pt}
+  \end{beamercolorbox}
+  \vspace{0.07cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=0pt,vmode]{block body#1}
+    \usebeamerfont{block body#1}\raggedright
+    \setlength{\parskip}{1.5pt}}
+\newcommand{\ReviewBlockEnd}{\end{beamercolorbox}\vspace{0.05cm}}
+\setbeamertemplate{block begin}{\ReviewBlockBegin{}}
+\setbeamertemplate{block end}{\ReviewBlockEnd}
+\setbeamertemplate{block alerted begin}{\ReviewBlockBegin{ alerted}}
+\setbeamertemplate{block alerted end}{\ReviewBlockEnd}
+\setbeamertemplate{block example begin}{\ReviewBlockBegin{ example}}
+\setbeamertemplate{block example end}{\ReviewBlockEnd}
+
+% Shared layout helpers; edit individual paper content below.
+\newcommand{\en}[1]{\foreignlanguage{english}{#1}}
+\newcommand{\slot}[1]{\textcolor{MutedInk}{[#1]}}
+\newcommand{\labeltext}[1]{\textcolor{ResearchBlue}{\textbf{#1}}}
+\newcommand{\authorsaid}{\textcolor{ResearchBlue}{\textbf{[Σ]}}}
+\newcommand{\ourinference}{\textcolor{AccentCopper}{\textbf{[Ε]}}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\framesources}{}
+\newcommand{\sources}[1]{\gdef\framesources{#1}}
+% A fixed footer reserves real space so source text cannot overlap slide content.
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.6cm,dp=0.13cm,
+    leftskip=\SlideMargin,rightskip=\SlideMargin]{footline}
+    \parbox[b]{\dimexpr\SlideWidth-0.8cm\relax}{\fontsize{7}{8.5}\selectfont
+      \textbf{Πηγές / τεκμηρίωση:} \framesources}%
+    \hfill{\scriptsize\insertframenumber/\inserttotalframenumber}
+  \end{beamercolorbox}}
+
+% PaperContext{stable ID}{group ID}{title}{full bibliographic reference}
+\newcommand{\PaperContext}[4]{%
+  \def\paperID{#1}\def\paperGroup{#2}\def\paperTitle{#3}\def\paperRef{#4}}
+\newcommand{\paperidentity}{%
+  {\small\labeltext{\paperGroup}\enspace\textbf{\paperTitle}\par}
+  {\scriptsize\textcolor{MutedInk}{\paperRef}\par}\vspace{0.12cm}}
+
+% OverviewSlide{what}{problem}{prior observation}{insight/design}
+%              {contributions}{evaluation evidence}{source locators}
+\newcommand{\OverviewSlide}[7]{%
+  \begin{frame}[t]{\paperID\enspace|\enspace Overview \& contributions}
+    \paperidentity
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.49\textwidth}
+        \begin{block}{1--2. Τι κάνει και ποιο πρόβλημα λύνει;}
+          \textbf{Τι κάνει.} #1\par\smallskip
+          \textbf{Πρόβλημα.} #2
+        \end{block}
+        \begin{block}{3. Από την παρατήρηση στη λύση}
+          \textbf{Προηγούμενες δουλειές.} #3\par\smallskip
+          \textbf{Συμπέρασμα $\rightarrow$ σχεδιασμός.} #4
+        \end{block}
+      \end{column}
+      \begin{column}{0.49\textwidth}
+        \begin{block}{Τι προσθέτει στη βιβλιογραφία;}
+          #5
+        \end{block}
+        \begin{block}{Πώς τεκμηριώνεται η συνεισφορά;}
+          #6
+        \end{block}
+      \end{column}
+    \end{columns}
+    \sources{#7}
+  \end{frame}}
+
+% ProcessSlide{global input}{global output}{actual diagram}{ProcessRow rows}
+%             {training/setup}{inference/use}{source locators}
+\newcommand{\ProcessSlide}[7]{%
+  \begin{frame}[t]{\paperID\enspace|\enspace Step-by-step process}
+    \paperidentity
+    {\small
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.49\textwidth}\labeltext{Είσοδος}\enspace #1\end{column}
+      \begin{column}{0.49\textwidth}\labeltext{Έξοδος}\enspace #2\end{column}
+    \end{columns}}
+    \vspace{0.07cm}
+    {\centering #3\par}
+    \vspace{0.08cm}
+    {\footnotesize\renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{@{}P{2.4cm}LLL@{}}
+      \toprule
+      \labeltext{Βήμα / module} & \labeltext{Σήμα εισόδου} &
+      \labeltext{Επεξεργασία} & \labeltext{Σήμα εξόδου}\\
+      \midrule
+      #4
+      \bottomrule
+    \end{tabularx}}
+    \vspace{0.02cm}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.49\textwidth}
+        {\footnotesize\labeltext{Training / προσαρμογή}\par #5}
+      \end{column}
+      \begin{column}{0.49\textwidth}
+        {\footnotesize\labeltext{Inference / εφαρμογή}\par #6}
+      \end{column}
+    \end{columns}
+    \sources{#7}
+  \end{frame}}
+\newcommand{\ProcessRow}[4]{#1 & #2 & #3 & #4\\}
+
+% PLACEHOLDER diagram: replace per paper; each edge names its actual signal.
+\newcommand{\PlaceholderFlow}{%
+  \begin{tikzpicture}[
+    module/.style={draw=ResearchBlue!65,fill=white,rounded corners=1.5pt,line width=0.5pt,
+      minimum height=0.56cm,text width=2.35cm,align=center,font=\footnotesize},
+    flow/.style={-{Stealth[length=1.5mm]},draw=ResearchBlue,line width=0.7pt},
+    sig/.style={font=\scriptsize,text=MutedInk,fill=white,inner sep=1pt}]
+    \node[module] (a) {\slot{Module 1}};
+    \node[module,right=1.0cm of a] (b) {\slot{Module 2}};
+    \node[module,right=1.0cm of b] (c) {\slot{Module 3}};
+    \draw[flow] ([xshift=-1cm]a.west) -- node[sig,above] {$x$} (a.west);
+    \draw[flow] (a) -- node[sig,above] {$z_1$} (b);
+    \draw[flow] (b) -- node[sig,above] {$z_2$} (c);
+    \draw[flow] (c.east) -- node[sig,above] {$y$} ([xshift=1cm]c.east);
+  \end{tikzpicture}}
+
+% LimitationsSlide{LimitationRow rows}{authors' future work}{our next experiment}
+%                 {conditional takeaway}{source locators}
+\newcommand{\LimitationsSlide}[5]{%
+  \begin{frame}[t]{\paperID\enspace|\enspace Limitations: τι και γιατί;}
+    \paperidentity
+    {\footnotesize\authorsaid\ Δήλωση συγγραφέων\quad
+      \ourinference\ Δική μας τεκμηριωμένη εκτίμηση\par}
+    \vspace{0.15cm}
+    {\footnotesize\renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{@{}P{0.6cm}LLL@{}}
+      \toprule
+      & \labeltext{Περιορισμός / κενό} & \labeltext{Γιατί υπάρχει;} &
+      \labeltext{Πότε και τι επηρεάζει;}\\
+      \midrule
+      #1
+      \bottomrule
+    \end{tabularx}}
+    \vspace{0.1cm}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.49\textwidth}
+        \begin{block}{\authorsaid\ Future work του paper}#2\end{block}
+      \end{column}
+      \begin{column}{0.49\textwidth}
+        \begin{block}{\ourinference\ Τι θα ελέγχαμε εμείς;}#3\end{block}
+      \end{column}
+    \end{columns}
+    \vspace{0.10cm}
+    {\small\textbf{Συμπέρασμα υπό προϋποθέσεις:} #4\par}
+    \sources{#5}
+  \end{frame}}
+\newcommand{\LimitationRow}[4]{#1 & #2 & #3 & #4\\}
+
+% --- Additions for this deck (kept separate from the template's shared macros) ---
+\newcommand{\codetag}{\textcolor{ResearchBlue}{\textbf{[Κ]}}}
+\newcommand{\simtag}{\textcolor{AccentCopper}{\textbf{[Α]}}}
+\newcommand{\realtag}{\textcolor{MutedInk}{\textbf{[Π]}}}
+\newcommand{\fn}[1]{\texttt{\fontsize{7.6}{9}\selectfont #1}}
+\newcommand{\qmark}[1]{\textcolor{AccentCopper}{\textbf{#1}}}
+\tikzset{
+  stage/.style={draw=ResearchBlue!70,fill=white,rounded corners=2pt,line width=0.6pt,
+    minimum height=1.12cm,text width=1.72cm,align=center,font=\scriptsize,inner sep=2pt},
+  module/.style={draw=ResearchBlue!65,fill=white,rounded corners=1.5pt,line width=0.5pt,
+    minimum height=0.5cm,text width=1.55cm,align=center,font=\scriptsize,inner sep=1.5pt},
+  flow/.style={-{Stealth[length=1.5mm]},draw=ResearchBlue,line width=0.6pt},
+  back/.style={-{Stealth[length=1.5mm]},draw=AccentCopper,line width=0.6pt,dashed},
+  sig/.style={font=\fontsize{6.3}{7}\selectfont,text=MutedInk,fill=white,inner sep=0.8pt}}
+
+\title{Πώς δουλεύει το TIAGo fruit sorting}
+\subtitle{Από την εικόνα με τα φρούτα μέχρι το καλάθι: έξι ερωτήματα για την υλοποίηση του demo 04 σε MuJoCo}
+\author{Konstantinos Spathis}
+\date{18 Νοεμβρίου 2026}
+\hypersetup{pdftitle={Πώς δουλεύει το TIAGo fruit sorting},
+  pdfauthor={Konstantinos Spathis},pdfsubject={Walkthrough of the MuJoCo TIAGo fruit-sorting demo: perception, grasping, motion, grip force, placing}}
+
+\begin{document}
+
+\begin{frame}[plain,t,noframenumbering]
+  \vspace{1.0cm}
+  {\color{AccentCopper}\rule{1.4cm}{1.2pt}\par}
+  \vspace{0.35cm}
+  {\usebeamerfont{title}\inserttitle\par}
+  \vspace{0.25cm}
+  {\fontsize{12.5}{15}\selectfont\insertsubtitle\par}
+  \vspace{0.7cm}
+  {\fontsize{10.5}{13}\selectfont\insertauthor\par}
+  \vspace{0.15cm}
+  {\small\insertdate\par}
+  \vspace{0.75cm}
+  {\small\textcolor{MutedInk}{α real2sim · β ιδιότητες · γ grasp pose · δ κίνηση · ε δύναμη λαβής · στ καλάθι ·
+    όλα τα νούμερα από μετρημένη εκτέλεση}}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Ο βρόχος του demo 04 σε μία εικόνα}
+  \relax
+  \vspace{0.25cm}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[stage] (p) {\textbf{ΑΝΤΙΛΗΨΗ}\\[1pt] RGB-D $\rightarrow$ θέση, σχήμα, χρώμα\\[1pt]\fn{detect()}};
+    \node[stage,right=0.38cm of p] (d) {\textbf{ΑΠΟΦΑΣΗ}\\[1pt] χρώμα $\rightarrow$ κουτί, σειρά\\[1pt]\fn{main()}};
+    \node[stage,right=0.38cm of d] (n) {\textbf{ΠΛΟΗΓΗΣΗ}\\[1pt] βάση μπροστά στο φρούτο\\[1pt]\fn{move\_base()}};
+    \node[stage,right=0.38cm of n] (l) {\textbf{ΚΟΙΤΑΓΜΑ}\\[1pt] κεφαλή στο φρούτο, ξαναμέτρηση\\[1pt]\fn{look\_at()}};
+    \node[stage,right=0.38cm of l] (g) {\textbf{ΛΑΒΗ}\\[1pt] grasp pose, IK, κίνηση, κλείσιμο\\[1pt]\fn{pick()}};
+    \node[stage,right=0.38cm of g] (pl) {\textbf{ΑΠΟΘΕΣΗ}\\[1pt] πάνω από το κουτί, άνοιγμα\\[1pt]\fn{place()}};
+    \foreach \a/\b in {p/d,d/n,n/l,l/g,g/pl} \draw[flow] (\a) -- (\b);
+    \draw[back] (pl.south) -- ++(0,-0.28) -| node[sig,pos=0.25,below] {επόμενο φρούτο (8 φορές)} (n.south);
+    \node[font=\footnotesize\bfseries,text=AccentCopper,above=0.06cm of p] {α, β};
+    \node[font=\footnotesize\bfseries,text=AccentCopper,above=0.06cm of n] {δ};
+    \node[font=\footnotesize\bfseries,text=AccentCopper,above=0.06cm of l] {α};
+    \node[font=\footnotesize\bfseries,text=AccentCopper,above=0.06cm of g] {γ, δ, ε};
+    \node[font=\footnotesize\bfseries,text=AccentCopper,above=0.06cm of pl] {στ};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.05cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Τι κάνει}
+        Η κάμερα της κεφαλής βρίσκει 8 φρούτα. Τα κόκκινα / ροζ πάνε στο ανοιχτόχρωμο κουτί, τα πράσινα στο σκούρο.
+        Αποτέλεσμα: \textbf{8/8} στο σωστό κουτί, 205 s προσομοίωσης σε 28 s, $\approx$25 s ανά φρούτο.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Ετικέτες σε όλη την παρουσίαση}
+        \codetag\ τι κάνει ο κώδικας · \simtag\ απλοποίηση: πληροφορία που ένα πραγματικό ρομπότ \emph{δεν} έχει ·
+        \realtag\ πώς γίνεται σε πραγματικό ρομπότ · \ourinference\ δική μου εκτίμηση.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{1\_mujoco/04\_tiago\_fruit\_sorting.py (\fn{main}, γρ.~420–535) · 1\_mujoco/tiago\_scene.py · εκτέλεση 18/11/2026 με
+    docs/tiago\_sorting\_explained/make\_figures.py.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Ποιος ξέρει τι: ο κόσμος του MuJoCo και ο «εγκέφαλος» του ρομπότ}
+  \relax
+  {\small Δύο προγράμματα τρέχουν μαζί: ο \textbf{κόσμος} (η φυσική, ξέρει τα πάντα) και ο \textbf{αλγόριθμος} του ρομπότ,
+  που βλέπει μόνο εικόνες και στέλνει μόνο εντολές θέσης στους κινητήρες.\par}
+  \vspace{0.08cm}
+  {\footnotesize\renewcommand{\arraystretch}{1.05}
+  \begin{tabularx}{\textwidth}{@{}P{2.7cm}P{4.6cm}L@{}}
+    \toprule
+    \labeltext{Ποσότητα} & \labeltext{Ο κόσμος (tiago\_scene.py)} & \labeltext{Ο αλγόριθμος (04\_tiago\_fruit\_sorting.py)}\\
+    \midrule
+    Θέση φρούτων & ακριβής (\fn{data.xpos}) & εκτίμηση από το βάθος, σφάλμα 0.5–1.0 cm\\
+    Τι δείχνει κάθε pixel & ακριβές & \simtag\ το ίδιο: segmentation του renderer = «τέλειος detector»\\
+    Μάζα, τριβή & 0.12–0.17 kg · $\mu$ 1.2 (φρούτο), 1.5 (pad) & άγνωστα, δεν χρησιμοποιούνται\\
+    Σκληρότητα, ζημιά & άκαμπτα σώματα, δεν μελανιάζουν & --\\
+    Κουτιά & πάτος + 4 τοιχώματα 6 mm & \simtag\ θέσεις γραμμένες στον κώδικα (\fn{S.BOXES})\\
+    Βάση, ύψος τραπεζιού & ακριβή & \simtag\ ακριβή: βάση = εντολή, \fn{S.TABLE\_HEIGHT}\\
+    \bottomrule
+  \end{tabularx}}
+  \begin{block}{Γιατί έχει σημασία}
+    Ό,τι η δεξιά στήλη παίρνει «δωρεάν» (\simtag), ένα πραγματικό ρομπότ πρέπει να το μετρήσει ή να το μάθει.
+    Εκεί βρίσκονται τα περισσότερα από τα ερωτήματα α–στ.
+  \end{block}
+  \sources{tiago\_scene.py: \fn{FRUIT\_MASS}, \fn{\_add\_fruit}, \fn{\_add\_box}, \fn{build} (pads) · 04\_tiago\_fruit\_sorting.py:
+    \fn{HeadCamera.detect}, \fn{place}, \fn{grasp\_point}.}
+\end{frame}
+% ============================================================================ α
+\begin{frame}[t]{α. Real2sim (1/2): ο κόσμος φτιάχτηκε με το χέρι}
+  \relax
+  \begin{center}\includegraphics[width=0.72\textwidth]{fig/photo_vs_head_camera.png}\end{center}
+  \vspace{-0.2cm}
+  {\scriptsize\textcolor{MutedInk}{Αριστερά: η φωτογραφία σας. Δεξιά: η προσομοιωμένη κάμερα της κεφαλής του TIAGo, στη στάση αντίληψης.}\par}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{block}{\codetag\ Τι έκανα (offline, μία φορά)}
+        Διάλεξα με το μάτι το pixel κάθε φρούτου· η ακτίνα του από την κάμερα τέμνει το τραπέζι ($z$ = 0.72 m) $\Rightarrow$ θέση.
+        Βάση 0.67 m από το τραπέζι και κλίση κεφαλής $-$0.625 rad, ώστε να ταιριάξουν οι ακμές.
+      \end{block}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{block}{\simtag\ Τι \emph{δεν} έγινε}
+        Καμία αυτόματη ανακατασκευή (mesh, NeRF, 3DGS). Φρούτα = 1–5 απλά σχήματα, μάζες υποθετικές. Κάμερα μη βαθμονομημένη (fovy 45.5° του Menagerie).
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{tiago\_scene.py: \fn{FRUITS} (σχόλιο για back-projection), \fn{\_add\_fruit} · 04\_tiago\_fruit\_sorting.py:
+    \fn{PERCEIVE\_POSE}, \fn{PERCEIVE\_TILT}, \fn{save\_perception\_images}.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{α. Real2sim (2/2): σε κάθε μέτρηση, η κάμερα δίνει τρεις εικόνες}
+  \relax
+  \vspace{0.05cm}
+  \begin{center}\includegraphics[width=\textwidth]{fig/perception_rgb_depth_seg.png}\end{center}
+  \vspace{-0.1cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \begin{block}{RGB}
+        640$\times$446 pixels, χρώμα ανά pixel. Από εδώ βγαίνει μόνο το \textbf{χρώμα} κάθε φρούτου.
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Βάθος}
+        Απόσταση σε μέτρα ανά pixel, όπως μια κάμερα RGB-D. Από εδώ βγαίνει η \textbf{3-D θέση}.
+      \end{block}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \begin{block}{\simtag\ Segmentation}
+        Ποιο αντικείμενο είναι κάθε pixel, \emph{από τον renderer}: τέλειο. \realtag\ Στην πράξη Mask R-CNN, YOLO-seg ή SAM, με λάθη.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{04\_tiago\_fruit\_sorting.py: \fn{HeadCamera.\_\_init\_\_}, \fn{capture} (γρ.~154–173) · εικόνες: make\_figures.py, στάση αντίληψης $t$ = 1.0 s.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{α. Από pixel σε σημείο στον χώρο}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\codetag\ 1. Pixel $(u,v)$ με βάθος $z$ $\rightarrow$ σημείο στο σύστημα της κάμερας}
+        $f=\dfrac{H/2}{\tan(\text{fovy}/2)}=\dfrac{223}{\tan 22.75^{\circ}}=531.8$ px\par\smallskip
+        $\mathbf p_C=\Big(z\,\dfrac{u+\frac12-\frac W2}{f},\;-z\,\dfrac{v+\frac12-\frac H2}{f},\;-z\Big)$\par\smallskip
+        Η κάμερα του MuJoCo κοιτάζει κατά $-z$, με το $y$ προς τα πάνω.
+      \end{block}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{\codetag\ 2. Σύστημα κάμερας $\rightarrow$ world frame}
+        $\mathbf p_W = R_{WC}\,\mathbf p_C + \mathbf t_{WC}$\par\smallskip
+        $R_{WC}$, $\mathbf t_{WC}$: forward kinematics από τις γωνίες των αρθρώσεων (\fn{cam\_xmat}, \fn{cam\_xpos}), κατά μήκος της αλυσίδας:
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{-0.1cm}
+  \begin{center}
+  \begin{tikzpicture}[every node/.append style={minimum height=0.42cm}]
+    \node[module] (w) {world $W$};
+    \node[module,right=0.5cm of w] (b) {βάση\\$x, y$, yaw};
+    \node[module,right=0.5cm of b] (t) {torso\_lift};
+    \node[module,right=0.5cm of t] (h1) {head\_1 (pan)};
+    \node[module,right=0.5cm of h1] (h2) {head\_2 (tilt)};
+    \node[module,right=0.5cm of h2] (c) {κάμερα $C$};
+    \node[module,below=0.2cm of h1,text width=2.4cm] (a) {arm\_1 … arm\_7};
+    \node[module,right=0.5cm of a] (tcp) {TCP (gripper)};
+    \foreach \x/\y in {w/b,b/t,t/h1,h1/h2,h2/c,a/tcp} \draw[flow] (\x) -- (\y);
+    \draw[flow] (t.south) |- (a.west);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-0.05cm}
+  {\small\realtag\ Σε πραγματικό ρομπότ: intrinsics από βαθμονόμηση (\fn{camera\_info}), θέση κάμερας από URDF + encoders μέσω
+  του δέντρου TF του ROS· optical frame με $z$ μπροστά, $y$ κάτω.\par}
+  \sources{04\_tiago\_fruit\_sorting.py: \fn{pixels\_to\_world} (γρ.~175–181) · Menagerie pal\_tiago/tiago.xml: \fn{head\_camera} fovy 45.5° ·
+    αλυσίδα από το MJCF του TIAGo.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{α. Σε ποιο σύστημα αναφοράς; Στο world frame}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.66\textwidth}
+      \includegraphics[width=\linewidth]{fig/perception_point_cloud.png}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{\codetag\ World frame}
+        Αρχή στο πάτωμα· $x$ προς το τραπέζι, $y$ αριστερά, $z$ πάνω. Η βάση ξεκινά στο $(-0.02, 0)$.
+        Φρούτα, κουτιά και στόχοι του gripper εκφράζονται όλα εδώ.
+      \end{block}
+      \begin{block}{Σφάλμα: συστηματικό}
+        Κατά μήκος της ακτίνας, προς την κάμερα, 0.5–1.0 cm· κάθετα σε αυτήν $\le$0.15 cm.
+      \end{block}
+      \begin{block}{\simtag\ / \realtag\ Θέση ρομπότ}
+        Εδώ ακριβής. Στην πράξη: localization (AMCL), σφάλμα εκατοστών.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{tiago\_scene.py (docstring: world frame) · μέτρηση: \fn{detect} στην αρχική στάση έναντι \fn{data.xpos}, make\_figures.py.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{α. Η αναπαράσταση δεν είναι mesh: είναι λίγοι αριθμοί ανά φρούτο}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      {\footnotesize\renewcommand{\arraystretch}{1.05}
+      \begin{tabularx}{\linewidth}{@{}P{1.55cm}L@{}}
+        \toprule
+        \labeltext{Πεδίο} & \labeltext{Πώς υπολογίζεται \codetag}\\
+        \midrule
+        \fn{xy} & μέσος όρος του «καπακιού»: σημεία ως 8 mm κάτω από την κορυφή\\
+        \fn{top} & 95ο εκατοστημόριο του $z$ (αγνοεί τον μίσχο)\\
+        \fn{long\_axis} & PCA του καπακιού: διεύθυνση μέγιστης διασποράς\\
+        \fn{elongated} & $\sqrt{\lambda_1/\lambda_2} > 1.3$\\
+        \fn{colour} & μέσο RGB: G $>$ R $\Rightarrow$ πράσινο, αλλιώς κόκκινο\\
+        \fn{pixels}, \fn{bbox} & πλήθος pixels και πλαίσιο\\
+        \bottomrule
+      \end{tabularx}}
+      \vspace{0.05cm}
+      {\small\textbf{Γιατί «καπάκι»;} Η κάμερα βλέπει μόνο το μπροστινό μισό· το καπάκι είναι πάνω από το κέντρο.\par}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      {\footnotesize\renewcommand{\arraystretch}{1.08}
+      \begin{tabularx}{\linewidth}{@{}P{1.5cm}P{1.15cm}P{0.62cm}L@{}}
+        \toprule
+        \labeltext{Φρούτο} & \labeltext{Χρώμα} & \labeltext{PCA} & \labeltext{Σφάλμα}\\
+        \midrule
+        apple\_2 & κόκκινο & 1.13 & 0.54 cm\\
+        avocado\_2 & πράσινο & \textbf{1.72} & 0.61 cm\\
+        peach\_1 & κόκκινο & 1.13 & 0.53 cm\\
+        peach\_2 & κόκκινο & 1.15 & 0.54 cm\\
+        apple\_1 & κόκκινο & 1.27 & 0.68 cm\\
+        avocado\_1 & πράσινο & \textbf{1.37} & 0.77 cm\\
+        pepper\_1 & πράσινο & 1.10 & 0.93 cm\\
+        pepper\_2 & πράσινο & 1.12 & 0.97 cm\\
+        \bottomrule
+      \end{tabularx}}
+      \vspace{0.03cm}
+      {\scriptsize Έντονα: επιμήκη ($>$1.3). Όλα τα χρώματα σωστά.\par}
+    \end{column}
+  \end{columns}
+  \sources{04\_tiago\_fruit\_sorting.py: \fn{HeadCamera.detect} (γρ.~183–212) · νούμερα: πρώτη μέτρηση, $t$ = 1.0 s, make\_figures.py / fig/numbers.json.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{α. Εύρημα: η μέτρηση από κοντά βλέπει τον στόχο 1 στις 8}
+  \relax
+  \begin{center}\includegraphics[width=\textwidth]{fig/close_views.png}\end{center}
+  \vspace{-0.15cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Τι έπρεπε να γίνει και τι γίνεται}
+        Μπροστά στο φρούτο, η κεφαλή το κοιτάζει (\fn{look\_at}) και ξαναμετρά. Όμως στη στάση μεταφοράς
+        ο πήχης είναι μπροστά στην κάμερα: βρέθηκε μόνο το apple\_1. Το \fn{if name in closer} κρατά σιωπηλά την πρώτη μέτρηση.
+      \end{block}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Γιατί δεν φάνηκε στο 8/8}
+        Σφάλμα $\le$1 cm, ενώ ο gripper ανοίγει 9 cm για φρούτα 6–7.4 cm.
+        \ourinference\ Διόρθωση: μέτρηση πριν ξεδιπλωθεί το χέρι, ή στάση μεταφοράς στο πλάι (βλ.\ δ).
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{04\_tiago\_fruit\_sorting.py: γρ.~496–500 (\fn{look\_at}, \fn{closer}) · 8 κλήσεις του \fn{detect}, καταγραφή make\_figures.py
+    (fig/numbers.json, \fn{close\_found}).}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{α. Πώς θα γινόταν σε πραγματικό ρομπότ}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.16}
+  \begin{tabularx}{\textwidth}{@{}P{2.6cm}P{3.6cm}L@{}}
+    \toprule
+    \labeltext{Βήμα} & \labeltext{Demo 04} & \labeltext{\realtag\ Πραγματικό σύστημα}\\
+    \midrule
+    Ποιο pixel είναι τι & segmentation του renderer & Mask R-CNN, YOLO-seg, SAM· open-vocabulary (Grounding DINO + SAM)\\
+    Παράμετροι κάμερας & δεδομένη fovy & βαθμονόμηση intrinsics (σκακιέρα) και hand–eye\\
+    Πού είναι η κάμερα & forward kinematics & δέντρο TF: URDF + encoders\\
+    Πού είναι το ρομπότ & ακριβώς γνωστό & localization (π.χ.\ AMCL) στον χάρτη, σφάλμα εκατοστών\\
+    Αναπαράσταση φρούτου & 7 αριθμοί από το καπάκι & point cloud· primitives / superquadrics· CAD + 6-D pose (π.χ.\ FoundationPose)·
+      ανακατασκευή από πολλές όψεις (TSDF, NeRF, 3DGS)\\
+    \bottomrule
+  \end{tabularx}}
+  \begin{block}{Το κοινό σημείο}
+    Όποια μέθοδος κι αν μπει, η έξοδος του α πρέπει να είναι η ίδια: \emph{πού} είναι κάθε αντικείμενο στο world (ή base) frame
+    και \emph{τι σχήμα} έχει. Όλα τα επόμενα βήματα (γ–στ) δουλεύουν πάνω σε αυτό.
+  \end{block}
+  \sources{Σύγκριση \ourinference. FoundationPose: Wen et al., CVPR 2024 · SAM: Kirillov et al., ICCV 2023 · Grounding DINO: Liu et al., ECCV 2024.}
+\end{frame}
+% ============================================================================ β
+\begin{frame}[t]{β. Τι εξάγει η υλοποίηση από την αναπαράσταση και τι όχι}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{\codetag\ Εξάγει: γεωμετρία και χρώμα}
+        Θέση στο τραπέζι · ύψος · προσανατολισμός και επιμήκυνση του αποτυπώματος · χρώμα $\rightarrow$ κατηγορία $\rightarrow$ κουτί.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\codetag\ Δεν εξάγει}
+        Μάζα · κέντρο μάζας (υπονοείται = κέντρο του καπακιού) · τριβή · σκληρότητα, ευθραυστότητα.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.05cm}
+  {\footnotesize\renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{@{}P{1.7cm}P{2.5cm}P{2.3cm}P{2.6cm}L@{}}
+    \toprule
+    \labeltext{Φρούτο} & \labeltext{Μάζα στον κόσμο} & \labeltext{Πλάτος λαβής} & \labeltext{Τι ξέρει το ρομπότ} & \labeltext{Δύναμη λαβής}\\
+    \midrule
+    μήλο & 0.15 kg & 7.4 cm & μόνο γεωμετρία & 5.2 N\\
+    ροδάκινο & 0.13 kg & 7.2 cm & μόνο γεωμετρία & 5.2 N\\
+    αβοκάντο & 0.17 kg & 6.2 cm (στενός άξονας) & μόνο γεωμετρία & 5.2 N\\
+    πιπεριά & 0.12 kg & 7.4 cm & μόνο γεωμετρία & 5.2 N\\
+    \bottomrule
+  \end{tabularx}}
+  \begin{block}{Η απάντηση στο β για το demo 04}
+    Τίποτα για βάρος ή ευθραυστότητα. Η γεωμετρία φτάνει εδώ επειδή όλα τα φρούτα είναι ελαφριά, άκαμπτα και σχεδόν
+    συμμετρικά. Σε μπανάνα δεν θα έφτανε (βλ.\ deck «Μάζα, κέντρο μάζας και grasping»).
+  \end{block}
+  \sources{tiago\_scene.py: \fn{FRUIT\_MASS}, μεγέθη στο \fn{\_add\_fruit} · 04\_tiago\_fruit\_sorting.py: \fn{detect}, \fn{pick} (καμία
+    αναφορά σε μάζα) · δύναμη: διαφάνειες ε.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{β. Μπορεί ένα mesh να πει αν κάτι είναι βαρύ ή εύθραυστο;}
+  \relax
+  {\small Μόνο εν μέρει: ένα mesh δίνει \textbf{όγκο και σχήμα}, όχι πυκνότητα ούτε σκληρότητα. Ό,τι δεν φαίνεται είτε το
+  \emph{υποθέτουμε} από την κατηγορία είτε το \emph{μετράμε} αγγίζοντας: ακριβέστερο, αλλά κοστίζει χρόνο και ρισκάρει το αντικείμενο.\par}
+  \vspace{0.06cm}
+  {\footnotesize\renewcommand{\arraystretch}{1.07}
+  \begin{tabularx}{\textwidth}{@{}P{1.65cm}P{2.05cm}P{2.55cm}LP{2.8cm}@{}}
+    \toprule
+    \labeltext{Ιδιότητα} & \labeltext{Από το mesh} & \labeltext{Από γνώση / όραση} & \labeltext{Από αλληλεπίδραση} & \labeltext{\ourinference\ Στο demo 04}\\
+    \midrule
+    Μάζα & όγκος $V$, όχι $\rho$ & prior κατηγορίας (LLM / VLM: DeliGrasp), image2mass & ζύγισμα μετά την ανύψωση: $m=\Delta F_z/g$ (F/T καρπού) & αισθητήρας force στον καρπό\\
+    Κέντρο μάζας & κέντρο όγκου, \emph{αν} ομοιόμορφο & -- & ροπή στο F/T (U-GRAPH)· περιστροφή στην αφή & ίδιος αισθητήρας, torque\\
+    Τριβή $\mu$ & -- & πίνακες υλικών, LLM & πότε γλιστρά σε δοκιμαστική ανύψωση & --\\
+    Σκληρότητα & -- & κατηγορία, ωριμότητα από χρώμα & δύναμη έναντι βύθισης (GelSight· Beveridge \& Nayar 2026) & αργό κλείσιμο: δύναμη έναντι ανοίγματος\\
+    \bottomrule
+  \end{tabularx}}
+  \sources{Λεπτομέρειες, νούμερα και πηγές: docs/mass\_com\_grasping\_rp.pdf (P01 DeliGrasp, P04 U-GRAPH, P06 Beveridge \& Nayar, landscape) ·
+    προτάσεις για το demo: \ourinference.}
+\end{frame}
+
+% ============================================================================ γ
+\begin{frame}[t]{γ. Τι είναι ένα grasp pose}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.36\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.66]
+        \fill[MutedInk!25] (-1.45,2.05) rectangle (1.45,2.55);
+        \fill[MutedInk!65] (-1.30,0.05) rectangle (-1.02,2.05);
+        \fill[MutedInk!65] (1.02,0.05) rectangle (1.30,2.05);
+        \draw[AccentCopper,fill=AccentCopper!22] (0,0.82) circle (0.92);
+        \draw[MutedInk] (-2.0,-0.12) -- (2.0,-0.12);
+        \node[font=\scriptsize,text=MutedInk,anchor=north west] at (0.95,-0.14) {τραπέζι};
+        \fill[ResearchBlue] (0,0.82) circle (2pt);
+        \node[font=\scriptsize,text=ResearchBlue,anchor=south east] at (-0.05,0.86) {TCP};
+        \draw[-{Stealth[length=2mm]},ResearchBlue,line width=0.9pt] (0,0.82) -- (0,-0.75);
+        \node[font=\scriptsize,text=ResearchBlue,anchor=north] at (0,-0.75) {$z$: προσέγγιση};
+        \draw[-{Stealth[length=2mm]},ResearchBlue,line width=0.9pt] (0,0.82) -- (2.05,0.82);
+        \node[font=\scriptsize,text=ResearchBlue,anchor=west] at (2.05,0.82) {$y$: κλείσιμο};
+        \draw[{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]},AccentCopper,line width=0.7pt] (-1.02,2.3) -- (1.02,2.3);
+        \node[font=\scriptsize,text=AccentCopper,anchor=south] at (0,2.58) {άνοιγμα $\le$ 9 cm};
+        \draw[-{Stealth[length=1.6mm]},MutedInk,dashed] (1.7,2.3) -- (1.7,3.4);
+        \node[font=\scriptsize,text=MutedInk,anchor=west,align=left] at (1.78,2.95) {pre-grasp:\\12 cm πίσω};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.60\textwidth}
+      \begin{block}{\codetag\ Ορισμός}
+        Grasp pose = \textbf{θέση} του TCP + \textbf{προσανατολισμός} (3 άξονες) + \textbf{άνοιγμα}. Το \fn{gripper\_frame()}
+        δίνει $R=[\,x\;y\;z\,]$, $x=y\times z$. TCP: ανάμεσα στα pads, 2.75 cm από τις άκρες.
+      \end{block}
+      \begin{block}{\codetag\ Pre-grasp}
+        Ίδιος προσανατολισμός, 12 cm πίσω κατά τον άξονα προσέγγισης· από εκεί ευθεία κάθοδος, για να μη χτυπήσει το φρούτο πλάγια.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{-0.05cm}
+  \begin{center}\includegraphics[width=0.9\textwidth]{fig/grasp_closeups.png}\end{center}
+  \sources{04\_tiago\_fruit\_sorting.py: \fn{gripper\_frame} (γρ.~143–148), \fn{pick} (γρ.~378–400) · tiago\_scene.py: TCP site και pads στο \fn{build} ·
+    εικόνες: τη στιγμή που κλείνουν τα δάχτυλα.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{γ. Πώς βρίσκεται: υποψήφιες λαβές από κανόνες, έλεγχος με IK}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      \begin{block}{\codetag\ Αλγόριθμος (\fn{grasp\_candidates} + \fn{pick})}
+        \textbf{1.} Για κλίση $t \in \{0^{\circ}, 20^{\circ}, 35^{\circ}, 50^{\circ}\}$, πρώτα κάθετα από πάνω:\par
+        \hspace*{0.3cm}στρογγυλό: προσέγγιση $(\sin t\,\hat r,\,-\cos t)$, κλείσιμο $\perp \hat r$, ελεύθερη στροφή γύρω από τον άξονα\par
+        \hspace*{0.3cm}επίμηκες: κλείσιμο $\perp$ \fn{long\_axis}, 2 συμμετρικές επιλογές\par
+        \textbf{2.} Σημείο λαβής: \fn{xy} του φρούτου, $z$ στο μέσο ύψος, pads $\ge$ 8 mm πάνω από το τραπέζι.\par
+        \textbf{3.} IK για το pre-grasp: έως 60 επανεκκινήσεις, ανοχή 3 mm / 2°· κρατά τη λύση πιο κοντά στην τρέχουσα στάση.\par
+        \textbf{4.} Κερδίζει η \emph{πρώτη} υποψήφια που φτάνει το χέρι.
+      \end{block}
+      {\scriptsize $\hat r$: οριζόντια διεύθυνση από τη βάση προς το φρούτο.\par}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      {\footnotesize\renewcommand{\arraystretch}{1.1}
+      \begin{tabularx}{\linewidth}{@{}LP{1.7cm}P{0.85cm}@{}}
+        \toprule
+        \labeltext{Φρούτο} & \labeltext{Τύπος} & \labeltext{Κλίση}\\
+        \midrule
+        μήλα, ροδάκινα & στρογγυλά & 0°\\
+        αβοκάντο & επιμήκη & 0°\\
+        πιπεριές & στρογγυλές & \textbf{20°}\\
+        \bottomrule
+      \end{tabularx}}
+      \begin{block}{Γιατί κλίση στις πιπεριές}
+        Είναι 0.60 m μέσα στο τραπέζι: κάθετα από πάνω το χέρι δεν φτάνει.
+      \end{block}
+      \begin{block}{Γιατί στενός άξονας στο αβοκάντο}
+        Μήκος 9.2 cm $>$ 9 cm άνοιγμα.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{04\_tiago\_fruit\_sorting.py: \fn{grasp\_candidates} (γρ.~351–368), \fn{grasp\_point} (γρ.~371–375), \fn{ArmIK.solve\_best}
+    (γρ.~123–140) · επιλεγμένες κλίσεις: καταγραφή της εκτέλεσης.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{γ. Χρησιμοποιεί η εύρεση του grasp pose ιδιότητες του αντικειμένου;}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \begin{block}{\codetag\ Μόνο γεωμετρία}
+        \fn{xy}, \fn{top}, \fn{long\_axis}, \fn{elongated} και το όριο 9 cm του gripper. Ο άξονας λαβής περνά από το κέντρο του
+        καπακιού: σιωπηρή υπόθεση «κέντρο μάζας = γεωμετρικό κέντρο».
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Τι κοστίζει εδώ (μετρημένο)}
+        apple\_2: το κέντρο του απέχει \textbf{7.5 mm} από το TCP, κάθετα στον άξονα κλεισίματος.
+        Ροπή βαρύτητας $mgd \approx$ 0.011 N\,m $\Rightarrow$ στροφή μόλις 0.4°.\par
+        \ourinference\ Μπανάνα πιασμένη 3–5 cm από το CoM: 4–7 φορές μεγαλύτερος μοχλός.
+      \end{block}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \begin{block}{\realtag\ Πώς το κάνουν άλλοι}
+        Αναλυτικά (force closure, GraspIt!) · δειγματοληψία + μαθημένο σκορ (GPD, Dex-Net) · μαθημένα 6-DoF (Contact-GraspNet,
+        AnyGrasp, GraspGen). Σχεδόν όλα μόνο γεωμετρία· εξαιρέσεις: PhyGrasp, DeliGrasp.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \begin{block}{Η απάντηση στο γ}
+    Ναι, χρησιμοποιεί την αναπαράσταση, αλλά μόνο το \emph{σχήμα} της. Ένα σωστό grasp pose για βαρύ ή ασύμμετρο αντικείμενο
+    θα έπρεπε να λαμβάνει υπόψη και το κέντρο μάζας, ώστε ο άξονας λαβής να περνά κοντά του.
+  \end{block}
+  \sources{Μέτρηση: θέση του κέντρου του apple\_2 στο σύστημα του TCP τη στιγμή του κλεισίματος και περιστροφή έως την απελευθέρωση
+    (make\_figures.py) · μέθοδοι: docs/mass\_com\_grasping\_rp.pdf (P02, P07, P08, benchmark).}
+\end{frame}
+% ============================================================================ δ
+\begin{frame}[t]{δ. Από το «πού» στο «πώς»: τέσσερα επίπεδα κίνησης}
+  \relax
+  {\small Ναι: το grasp pose λέει \emph{πού} πρέπει να βρεθεί ο gripper. Το \emph{πώς} θα φτάσει εκεί το χέρι λύνεται σε τέσσερα βήματα.\par}
+  \vspace{0.1cm}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[module,text width=1.6cm] (g) {grasp pose\\$(\mathbf p, R)$};
+    \node[module,right=0.78cm of g] (ik) {\textbf{IK}};
+    \node[module,right=0.78cm of ik] (pa) {\textbf{διαδρομή}};
+    \node[module,right=0.78cm of pa] (ti) {\textbf{χρονισμός}};
+    \node[module,right=0.78cm of ti] (se) {\textbf{servo}};
+    \node[module,right=0.78cm of se,text width=1.3cm] (mo) {ροπές\\κινητήρων};
+    \draw[flow] (g) -- (ik);
+    \draw[flow] (ik) -- node[sig,above] {$\mathbf q^{*}$} (pa);
+    \draw[flow] (pa) -- node[sig,above] {$\mathbf q(s)$} (ti);
+    \draw[flow] (ti) -- node[sig,above] {$\mathbf q(t)$} (se);
+    \draw[flow] (se) -- node[sig,above] {$\boldsymbol\tau$} (mo);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-0.05cm}
+  {\footnotesize\renewcommand{\arraystretch}{1.13}
+  \begin{tabularx}{\textwidth}{@{}P{1.6cm}LP{3.6cm}@{}}
+    \toprule
+    \labeltext{Επίπεδο} & \labeltext{\codetag\ Τι κάνει το demo 04} & \labeltext{\realtag\ Τυπικό σε ROS / MoveIt}\\
+    \midrule
+    IK & DLS: $\Delta\mathbf q = J^{\!\top}(JJ^{\!\top}+\lambda^2 I)^{-1}\mathbf e + N(\mathbf q_{\text{post}}-\mathbf q)k$, $N=I-J^{+}J$· 8 αρθρώσεις, τυχαίες επανεκκινήσεις & KDL, TRAC-IK\\
+    Διαδρομή & ευθεία στις αρθρώσεις, ή ευθεία του TCP με IK κάθε 20 ms & OMPL (π.χ.\ RRTConnect) \textbf{με έλεγχο συγκρούσεων}\\
+    Χρονισμός & min-jerk $s=10\tau^3-15\tau^4+6\tau^5$· $v_{\max}$ 1.0 rad/s, 0.5 με φρούτο & time parameterization (TOTG, Ruckig)\\
+    Servo & $\tau=\text{clip}\big(k_p(q_{\text{ref}}-q)-k_v\dot q\big)$, $k_p$ 3000 / 500· gravity compensation & ros\_control, JointTrajectoryController\\
+    \bottomrule
+  \end{tabularx}}
+  \sources{04\_tiago\_fruit\_sorting.py: \fn{ArmIK.solve} (γρ.~87–121), \fn{move\_arm\_joints} (γρ.~320–326), \fn{move\_arm\_cartesian}
+    (γρ.~328–338), \fn{min\_jerk} · Menagerie tiago\_position.xml: $k_p$, forcerange · tiago\_scene.py: gravcomp.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{δ. Ένας κύκλος pick-and-place στην πράξη (apple\_2)}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.64\textwidth}
+      \includegraphics[width=\linewidth]{fig/motion_timeline.png}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      {\footnotesize\renewcommand{\arraystretch}{1.07}
+      \begin{tabularx}{\linewidth}{@{}P{0.8cm}L@{}}
+        \toprule
+        \labeltext{$t$ (s)} & \labeltext{Φάση}\\
+        \midrule
+        8.1 & βάση μπροστά στο φρούτο, κεφαλή σε αυτό\\
+        9.9 & υποψήφιες λαβές + IK $\rightarrow$ pre-grasp\\
+        11.0 & ευθεία κάθοδος 12 cm (1 s)\\
+        12.0 & κλείσιμο (0.8 s)\\
+        12.8 & ανύψωση 15 cm (1 s)\\
+        13.8 & στάση μεταφοράς (αργά)\\
+        15.5 & βάση στο κουτί\\
+        18.9 & χέρι πάνω από το κουτί\\
+        22.3 & άνοιγμα, το φρούτο πέφτει\\
+        \bottomrule
+      \end{tabularx}}
+      \vspace{0.05cm}
+      {\scriptsize Καμία απόφαση την ώρα της κίνησης: προκαθορισμένα σημεία + παρεμβολή.\par}
+    \end{column}
+  \end{columns}
+  \sources{Καταγραφή εντολών (\fn{ctrl}) και θέσεων (\fn{qpos}) στα 50 Hz, make\_figures.py · φάσεις: \fn{pick}, \fn{place}, \fn{main} (γρ.~492–511).}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{δ. Η ίδια κίνηση σε καρέ (avocado\_2)}
+  \relax
+  \vspace{0.05cm}
+  \begin{center}\includegraphics[height=5.55cm]{fig/keyframes_avocado.png}\end{center}
+  \vspace{-0.15cm}
+  {\small Το αβοκάντο πιάνεται κάθετα από πάνω, κατά τον στενό του άξονα (καρέ 2–3), σηκώνεται ευθεία (4) και αφήνεται από
+  9 cm πάνω από το χείλος του σκούρου κουτιού (5–6).\par}
+  \sources{Καταστάσεις της εκτέλεσης, αποδοσμένες ξανά με ελεύθερη κάμερα κάθετα στον άξονα κλεισίματος (make\_figures.py, \fn{fig\_keyframes}).}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{δ. Τι λείπει: έλεγχος συγκρούσεων, και τι κόστισε}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{\codetag\ Πώς αποφεύγονται τώρα οι συγκρούσεις}
+        Με σημεία που διάλεξα με το χέρι: pre-grasp 12 cm πίσω · στάση μεταφοράς 1.10 m ψηλά, πάνω από τα κουτιά ·
+        ξεδίπλωμα του χεριού \emph{πριν} πλησιάσει το τραπέζι · φρούτα από μπροστά προς τα πίσω · ανύψωση 15 cm κατακόρυφα.
+      \end{block}
+      \begin{block}{\realtag\ Τι θα έκανε ένας planner}
+        MoveIt + OMPL: έλεγχος συγκρούσεων με το ίδιο το ρομπότ και με ένα octomap από το βάθος, πριν σταλεί οποιαδήποτε κίνηση.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Εύρημα: η στάση μεταφοράς πέφτει πάνω στο κεφάλι}
+        Η IK έλυσε μόνο θέση και προσανατολισμό. Ο πήχης (\fn{arm\_5\_link}) ακουμπά το κεφάλι (\fn{head\_2\_link}) και η φυσική τον σταματά:
+      \end{block}
+      {\footnotesize\renewcommand{\arraystretch}{1.1}
+      \begin{tabularx}{\linewidth}{@{}LP{1.5cm}P{1.6cm}@{}}
+        \toprule
+        & \labeltext{Εντολή} & \labeltext{Πραγματικό}\\
+        \midrule
+        Γωνία arm\_3 & $-$2.40 rad & $-$2.00 rad\\
+        Ύψος TCP & 1.10 m & 1.04 m\\
+        \bottomrule
+      \end{tabularx}}
+      \vspace{0.05cm}
+      {\small Το TCP απέχει \textbf{12 cm} από το σχέδιο (10 cm πλάγια, 6 cm χαμηλότερα). Ο ίδιος πήχης κρύβει την κάμερα (α).
+      \ourinference\ Μια IK με έλεγχο συγκρούσεων θα το είχε αποκλείσει.\par}
+    \end{column}
+  \end{columns}
+  \sources{04\_tiago\_fruit\_sorting.py: carry pose (γρ.~481–489) · μέτρηση με τη βάση ακίνητη, $t$ = 18.9 s: FK της εντολής έναντι
+    \fn{site\_xpos}, επαφές από \fn{data.contact} (make\_figures.py, \fn{carry\_numbers}).}
+\end{frame}
+% ============================================================================ ε
+\begin{frame}[t]{ε. Πόση δύναμη; Την ορίζει το όριο του κινητήρα}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \begin{block}{\codetag\ Ο gripper ελέγχεται με θέση, όχι με δύναμη}
+        Εντολή: «κλείσε τελείως», $q_{\text{ref}}=0$. Κάθε δάχτυλο είναι ελατήριο με όριο:\par\smallskip
+        $F=\text{clip}\big(k_p(q_{\text{ref}}-q)-k_v\dot q,\ \pm 5.197\ \text{N}\big)$, \ $k_p$ = 1000 N/m, $k_v$ = 80.\par\smallskip
+        Το φρούτο σταματά κάθε δάχτυλο $\approx$3.6 cm πριν κλείσει: $k_p e \approx$ 36 N $\gg$ 5.2 N $\Rightarrow$ \textbf{κορεσμός}.
+        Κάθε δάχτυλο σπρώχνει με \textbf{5.2 N}, σε κάθε φρούτο.
+      \end{block}
+      \begin{block}{Άρα «πόσο θα κλείσει»;}
+        Μέχρι να το σταματήσει το φρούτο: 7.2 cm για το apple\_2. Η δύναμη είναι το όριο του actuator.
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Αρκεί για να μη γλιστρήσει;}
+        $F_{\min}=\dfrac{mg}{2\mu}=\dfrac{0.15\cdot 9.81}{2\cdot 1.5}=0.49$ N ανά δάχτυλο $\Rightarrow$ περιθώριο $\times$10.6.\par\smallskip
+        $\mu$ = 1.5: το MuJoCo κρατά το μεγαλύτερο $\mu$ του ζεύγους (pad 1.5, φρούτο 1.2).
+      \end{block}
+      \begin{block}{Τραυματίζει το φρούτο;}
+        \simtag\ Δεν μπορεί: τα φρούτα είναι άκαμπτα, χωρίς μοντέλο μώλωπα.\par
+        \ourinference\ Για μπανάνα, με όριο μώλωπα 3.3–5.5 N, τα 5.2 N θα ήταν οριακά.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{Menagerie tiago\_position.xml: \fn{gripper\_*\_finger\_position} ($k_p$, $k_v$, forcerange) · 04\_tiago\_fruit\_sorting.py: \fn{gripper},
+    \fn{FINGER\_CLOSED} · τριβές: tiago\_scene.py · μώλωπας: docs/mass\_com\_grasping\_rp.pdf.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{ε. Η λαβή μετρημένη: άνοιγμα, δύναμη, ολίσθηση (apple\_2)}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{fig/grip_force.png}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{block}{1. Κορεσμός}
+        Σε $\approx$0.2 s η δύναμη φτάνει τα 5.2 N και μένει εκεί. Η δύναμη επαφής pad–φρούτου την ακολουθεί (μέση 5.1 N).
+      \end{block}
+      \begin{block}{2. Δόνηση}
+        Όσο το χέρι κινείται πάνω από το κουτί (20–22 s), η επαφή ταλαντώνεται 3.3–5.8 N.
+      \end{block}
+      \begin{block}{3. Ολίσθηση παρά το $\times$10}
+        Δάχτυλα και φρούτο μετακινούνται μαζί πλάγια $\approx$7 mm· το φρούτο σέρνεται 3.4 mm πάνω στα pads.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{Καταγραφή στα 500 Hz: \fn{actuator\_force}, \fn{mj\_contactForce} για τις επαφές pad–φρούτου, θέση του φρούτου στο σύστημα του TCP
+    (make\_figures.py, \fn{fig\_force}).}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{ε. Η ολίσθηση εμφανίζεται σε όλα τα φρούτα}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      {\footnotesize\renewcommand{\arraystretch}{1.08}
+      \begin{tabularx}{\linewidth}{@{}LP{1.22cm}P{1.25cm}P{1.3cm}@{}}
+        \toprule
+        \labeltext{Φρούτο} & \labeltext{Κράτημα} & \labeltext{Πλάγια} & \labeltext{Στα pads}\\
+        \midrule
+        apple\_2 & 9.5 s & 7.1 mm & 3.4 mm\\
+        avocado\_2 & 13.8 s & 7.0 mm & 5.0 mm\\
+        peach\_1 & 9.5 s & 4.0 mm & 3.8 mm\\
+        peach\_2 & 13.4 s & 8.8 mm & 7.1 mm\\
+        apple\_1 & 12.2 s & 11.1 mm & 4.1 mm\\
+        avocado\_1 & 18.5 s & 10.4 mm & \textbf{14.1 mm}\\
+        pepper\_1 & 13.8 s & 7.8 mm & 6.5 mm\\
+        pepper\_2 & 12.4 s & 5.2 mm & 4.9 mm\\
+        \bottomrule
+      \end{tabularx}}
+      \vspace{0.03cm}
+      {\scriptsize Από το κλείσιμο ως την απελευθέρωση· μέση δύναμη επαφής 5.2–5.4 N σε όλα.\par}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Πλάγια, 4–11 mm}
+        Δύο ανεξάρτητοι servos σε κορεσμό σπρώχνουν με ίσες δυνάμεις, οπότε τίποτα δεν κρατά το φρούτο στο κέντρο:
+        δάχτυλα και φρούτο «πλέουν» μαζί προς τη μία πλευρά.
+      \end{block}
+      \begin{block}{Πάνω στα pads, 3–14 mm}
+        Σε 7 από τα 8 φρούτα κυρίως προς τα κάτω. \ourinference\ Πιθανή αιτία οι «μαλακές» επαφές του MuJoCo, που επιτρέπουν αργό σύρσιμο υπό βαρύτητα.
+      \end{block}
+      {\small Κανένα δεν έπεσε, επειδή κάθε μεταφορά κρατά λιγότερο από 20 s.\par}
+    \end{column}
+  \end{columns}
+  \sources{Θέση του κέντρου κάθε φρούτου στο σύστημα του TCP: συνιστώσα κατά τον άξονα κλεισίματος = «πλάγια», οι άλλες δύο = «στα pads»
+    (make\_figures.py, \fn{drift\_numbers}).}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{ε. Πώς θα έπρεπε να αποφασίζεται η δύναμη}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.16}
+  \begin{tabularx}{\textwidth}{@{}P{0.4cm}P{2.6cm}LP{3.4cm}@{}}
+    \toprule
+    & \labeltext{Βήμα} & \labeltext{Τι υπολογίζει} & \labeltext{Παράδειγμα / πηγή}\\
+    \midrule
+    1 & Εκτίμηση $m$, $\mu$, $d$ & μάζα, τριβή, απόσταση του κέντρου μάζας από τη λαβή & prior (DeliGrasp) ή ζύγισμα F/T\\
+    2 & Ελάχιστη δύναμη & $F \ge \frac{mg}{2\mu}\sqrt{1+(d/ca)^2}$: μαζί με τη ροπή, όχι μόνο το βάρος & deck, «Η μηχανική»\\
+    3 & Μέγιστη δύναμη & όριο ζημιάς ανά κατηγορία και ωριμότητα & Beveridge \& Nayar 2026\\
+    4 & Έλεγχος δύναμης & ρεύμα ή force control, όχι κορεσμός θέσης & --\\
+    5 & Ανάδραση ολίσθησης & αυξάνει τη δύναμη μόλις αρχίσει ολίσθηση & Romano et al., T-RO 2011\\
+    \bottomrule
+  \end{tabularx}}
+  \vspace{0.18cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\ourinference\ Στο demo 04, το πιο απλό βήμα}
+        \fn{forcerange} ανά φρούτο $= k\cdot mg/(2\mu)$, με συντελεστή ασφαλείας $k$, και αισθητήρας force στον καρπό για να μετριέται η $m$.
+      \end{block}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Η απάντηση στο ε}
+        Σήμερα: πάντα 5.2 N, όσο επιτρέπει ο κινητήρας. Σωστά: ανάμεσα σε ένα ελάχιστο (να μη γλιστρά) και ένα μέγιστο (να μην τραυματίζει).
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{docs/mass\_com\_grasping\_rp.pdf (μηχανική, P01, P06, landscape) · Romano, Hsiao, Niemeyer, Chitta, Kuchenbecker, T-RO 27(6), 2011 · πρόταση για το demo: \ourinference.}
+\end{frame}
+
+% ============================================================================ στ
+\begin{frame}[t]{στ. Πώς ξέρει πού είναι το κουτί και πού να αφήσει το φρούτο;}
+  \relax
+  \begin{center}\includegraphics[width=0.74\textwidth]{fig/drop.png}\end{center}
+  \vspace{-0.2cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{\simtag\ Δεν το βλέπει: το ξέρει από πριν}
+        Οι θέσεις είναι σταθερές στον κώδικα (\fn{S.BOXES}: κέντρο $x, y$· πλευρά 0.32 m, ύψος 0.30 m). Το \fn{look\_at} προς το κουτί
+        μόνο γυρίζει την κεφαλή· καμία ανίχνευση.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\codetag\ Σημείο απόθεσης}
+        $\mathbf p=(c_x-0.03,\ c_y,\ z_{\text{τραπ.}}+0.30+0.09)$: 9 cm πάνω από το χείλος, 3 cm προς το ρομπότ.
+        Κλίση gripper 35° (αλλιώς 50°, 20°)· IK· άνοιγμα $\Rightarrow$ πέφτει με τη βαρύτητα.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{tiago\_scene.py: \fn{BOXES}, \fn{BOX\_SIZE}, \fn{BOX\_HEIGHT} · 04\_tiago\_fruit\_sorting.py: \fn{place} (γρ.~403–416), γρ.~507–510 ·
+    εικόνες: apple\_2, $t$ = 22.3 και 23.7 s.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{στ. Το κουτί ως αναπαράσταση: πώς «ξέρει» ότι χωράει;}
+  \relax
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Για τη φυσική (MuJoCo)}
+        Πάτος και 4 τοιχώματα 6 mm· οι επαφές κρατούν το φρούτο μέσα. Αυτό το «ξέρει» ο προσομοιωτής, όχι το ρομπότ.
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{\codetag\ Για τον αλγόριθμο}
+        Ένας ορθογώνιος όγκος: κέντρο και διαστάσεις. Το «δοχείο ανοιχτό από πάνω, ρίξε από πάνω» το έγραψα εγώ στο \fn{place()}.
+      \end{block}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \begin{block}{\simtag\ Ο τελικός έλεγχος}
+        Το «ποιο φρούτο είναι πού» βγαίνει από την αληθινή θέση (\fn{data.xpos}), όχι από την κάμερα: αξιολόγηση, όχι αλγόριθμος.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \begin{block}{\realtag\ Σε πραγματικό ρομπότ}
+    Ανίχνευση δοχείου (open-vocabulary, π.χ.\ «basket») · άνοιγμα από το point cloud (επίπεδο χείλους + πλαίσιο) · ελεύθερος χώρος μέσα ·
+    σημασιολογία από VLM / LLM · επιβεβαίωση με την κάμερα μετά το άνοιγμα.
+  \end{block}
+  \begin{block}{Η απάντηση στο στ}
+    Ναι, αναπαράσταση, αλλά δοσμένη, όχι μετρημένη: όγκος με γνωστή θέση. Το «χωράει φρούτα» είναι κανόνας του προγραμματιστή.
+  \end{block}
+  \sources{tiago\_scene.py: \fn{\_add\_box} · 04\_tiago\_fruit\_sorting.py: \fn{place}, έλεγχος αποτελέσματος (γρ.~513–531) · σύγκριση \ourinference.}
+\end{frame}
+
+% ============================================================================ σύνοψη
+\begin{frame}[t]{Σύνοψη: οι έξι απαντήσεις}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.07}
+  \begin{tabularx}{\textwidth}{@{}P{1.7cm}LP{4.3cm}@{}}
+    \toprule
+    \labeltext{Ερώτημα} & \labeltext{Demo 04} & \labeltext{Τι λείπει για πραγματικό ρομπότ}\\
+    \midrule
+    α real2sim & κόσμος με το χέρι από τη φωτογραφία· RGB-D $\rightarrow$ 3-D σημεία $\rightarrow$ world frame & ανίχνευση, βαθμονόμηση, localization\\
+    β ιδιότητες & μόνο γεωμετρία και χρώμα & μάζα, CoM, τριβή, ευθραυστότητα\\
+    γ grasp pose & κανόνες (κλίση 0–50°, στενός άξονας) + IK & μαθημένος detector, CoM-aware επιλογή\\
+    δ κίνηση & IK + ευθείες + min-jerk, χωρίς έλεγχο συγκρούσεων & motion planner με collision checking\\
+    ε δύναμη & πάντα 5.2 N (κορεσμός του κινητήρα) & $F$ από $m, \mu, d$· έλεγχος δύναμης· ανάδραση ολίσθησης\\
+    στ καλάθι & θέση γνωστή από πριν, ρίψη 9 cm πάνω από το χείλος & ανίχνευση δοχείου, επιβεβαίωση\\
+    \bottomrule
+  \end{tabularx}}
+  \begin{block}{Η μεγάλη εικόνα}
+    8/8 επειδή ο κόσμος είναι φιλικός: ελαφριά, άκαμπτα, συμμετρικά φρούτα, γνωστά κουτιά, τέλειος detector.
+    Κάθε \simtag\ είναι σημείο όπου ένα πραγματικό ρομπότ μπορεί να αποτύχει.
+  \end{block}
+  \sources{Όλες οι προηγούμενες διαφάνειες.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Τρία ευρήματα από τη μέτρηση και τι θα άλλαζα}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.07}
+  \begin{tabularx}{\textwidth}{@{}P{3.2cm}LP{4.2cm}@{}}
+    \toprule
+    \labeltext{Εύρημα} & \labeltext{Αιτία} & \labeltext{\ourinference\ Διόρθωση}\\
+    \midrule
+    Η 2η μέτρηση βλέπει τον στόχο 1/8 φορές & ο πήχης, στη στάση μεταφοράς, μπροστά στην κάμερα & μέτρηση πριν το ξεδίπλωμα, ή μεταφορά στο πλάι\\
+    Στάση μεταφοράς 12 cm εκτός σχεδίου & IK χωρίς συγκρούσεις: ο πήχης ακουμπά το κεφάλι & IK με έλεγχο συγκρούσεων (π.χ.\ \fn{mj\_collision} στη λύση)\\
+    Ολίσθηση 3–14 mm με περιθώριο $\times$10 & ανεξάρτητα δάχτυλα σε κορεσμό· soft contacts & συζευγμένα δάχτυλα· δύναμη ανά φρούτο\\
+    \bottomrule
+  \end{tabularx}}
+  \begin{block}{Για να τα δείτε μόνοι σας}
+    \fn{python 1\_mujoco/04\_tiago\_fruit\_sorting.py} $\rightarrow$ βίντεο \fn{outputs/mujoco/tiago/04\_sorting.mp4}\par
+    \fn{python docs/tiago\_sorting\_explained/make\_figures.py} $\rightarrow$ εικόνες και νούμερα αυτής της παρουσίασης
+  \end{block}
+  \begin{block}{Επόμενο βήμα που συνδέει τα δύο decks}
+    \ourinference\ Μια «μπανάνα» στο demo 04 (καμπύλη, μετατοπισμένο κέντρο μάζας) + αισθητήρας force στον καρπό:
+    οι υποθέσεις H0–H5 του deck «Μάζα, κέντρο μάζας και grasping» δοκιμάζονται πρώτα στην προσομοίωση.
+  \end{block}
+  \sources{Ευρήματα: make\_figures.py / fig/numbers.json (\fn{close\_found}, \fn{carry}, \fn{drift}) · προτάσεις: \ourinference.}
+\end{frame}
+
+\end{document}

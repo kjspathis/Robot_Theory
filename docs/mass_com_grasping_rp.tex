@@ -1,0 +1,1172 @@
+% !TEX program = xelatex
+% Compile: latexmk -xelatex -interaction=nonstopmode -halt-on-error mass_com_grasping_rp.tex
+% Built on docs/rp_template.tex (layout and macros unchanged). Sources: docs/reports/ and
+% docs/research_notes/Μάζα και κέντρο μάζας στο grasping/ (deck/P01..P08 extraction notes).
+
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{iftex}
+\usepackage{fix-cm}
+\ifPDFTeX
+  \PackageError{research-template}{Use XeLaTeX or LuaLaTeX}{Greek Unicode text requires a Unicode engine.}
+\fi
+\usetheme[progressbar=none,block=transparent]{metropolis}
+\usepackage{fontspec}
+\usepackage[english,greek]{babel}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+% Explicit fonts include Greek and ship with TeX Live / MacTeX.
+\setsansfont{FiraSans-Regular.otf}[
+  BoldFont=FiraSans-Bold.otf,
+  ItalicFont=FiraSans-Italic.otf,
+  BoldItalicFont=FiraSans-BoldItalic.otf]
+\setmainfont{FiraSans-Regular.otf}[
+  BoldFont=FiraSans-Bold.otf,
+  ItalicFont=FiraSans-Italic.otf,
+  BoldItalicFont=FiraSans-BoldItalic.otf]
+
+\definecolor{TextSlate}{HTML}{26323B}
+\definecolor{ResearchBlue}{HTML}{245D70}
+\definecolor{AccentCopper}{HTML}{A4513D}
+\definecolor{MutedInk}{HTML}{56626D}
+\definecolor{RuleGrey}{HTML}{CCD4D8}
+\setbeamercolor{normal text}{fg=TextSlate,bg=white}
+\setbeamercolor{frametitle}{bg=white,fg=TextSlate}
+\setbeamercolor{alerted text}{fg=AccentCopper}
+\setbeamercolor{block title}{bg=white,fg=ResearchBlue}
+\setbeamercolor{block body}{bg=white,fg=TextSlate}
+\setbeamercolor{block title alerted}{bg=white,fg=AccentCopper}
+\setbeamercolor{block body alerted}{bg=white,fg=TextSlate}
+\setbeamercolor{block title example}{bg=white,fg=ResearchBlue}
+\setbeamercolor{block body example}{bg=white,fg=TextSlate}
+\setbeamercolor{palette primary}{bg=ResearchBlue,fg=white}
+\setbeamercolor{footline}{fg=MutedInk,bg=white}
+\setbeamerfont{title}{size=\fontsize{25}{29}\selectfont,series=\bfseries}
+\setbeamerfont{frametitle}{size=\fontsize{13}{15}\selectfont,series=\bfseries}
+\setbeamerfont{block title}{size=\fontsize{9.2}{11}\selectfont,series=\bfseries}
+\setbeamerfont{block body}{size=\small}
+\setbeamerfont{block title alerted}{parent=block title}
+\setbeamerfont{block body alerted}{parent=block body}
+\setbeamerfont{block title example}{parent=block title}
+\setbeamerfont{block body example}{parent=block body}
+\setbeamerfont{footline}{size=\scriptsize}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frame numbering}[fraction]
+% Keep the same type family; slightly enlarge dense tables, metadata and sources.
+\linespread{1.0}
+\renewcommand{\small}{\fontsize{9.2}{11}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{8.5}{10.2}\selectfont}
+\renewcommand{\scriptsize}{\fontsize{7.5}{9}\selectfont}
+\setlength{\parskip}{0pt}
+\setlength{\heavyrulewidth}{0.45pt}
+\setlength{\lightrulewidth}{0.3pt}
+\setlength{\cmidrulewidth}{0.3pt}
+
+% A common grid aligns the title, content, diagrams, tables and source footer.
+\newlength{\SlideMargin}
+\newlength{\SlideWidth}
+\newlength{\ReviewProgress}
+\setlength{\SlideMargin}{1cm}
+\setlength{\SlideWidth}{\dimexpr\paperwidth-2\SlideMargin\relax}
+\setbeamersize{text margin left=\SlideMargin,text margin right=\SlideMargin}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,sep=0pt,vmode,
+    leftskip=\SlideMargin,rightskip=\SlideMargin]{frametitle}
+    \vskip0.24cm
+    \noindent{\usebeamerfont{frametitle}\strut\insertframetitle\strut\par}
+    \vskip0.10cm
+    \nointerlineskip
+    \setlength{\ReviewProgress}{%
+      \SlideWidth * \ratio{\insertframenumber pt}{\inserttotalframenumber pt}}
+    \noindent\begin{tikzpicture}
+      \draw[RuleGrey,line width=0.35pt]
+        (0.35pt,0) -- (\dimexpr\SlideWidth-0.35pt\relax,0);
+      \draw[AccentCopper,line width=0.7pt]
+        (0.35pt,0) -- (\dimexpr\ReviewProgress-0.35pt\relax,0);
+    \end{tikzpicture}\par
+    \vskip0.015cm
+  \end{beamercolorbox}}
+
+% Open sections: a colored heading, a fine rule, then unboxed text.
+\newcommand{\ReviewBlockBegin}[1]{%
+  \par\vspace{0.14cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=0pt]{block title#1}
+    \usebeamerfont*{block title#1}\strut\insertblocktitle\par
+    \vspace{0.025cm}
+    {\color{RuleGrey}\hrule height 0.35pt}
+  \end{beamercolorbox}
+  \vspace{0.07cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=0pt,vmode]{block body#1}
+    \usebeamerfont{block body#1}\raggedright
+    \setlength{\parskip}{1.5pt}}
+\newcommand{\ReviewBlockEnd}{\end{beamercolorbox}\vspace{0.05cm}}
+\setbeamertemplate{block begin}{\ReviewBlockBegin{}}
+\setbeamertemplate{block end}{\ReviewBlockEnd}
+\setbeamertemplate{block alerted begin}{\ReviewBlockBegin{ alerted}}
+\setbeamertemplate{block alerted end}{\ReviewBlockEnd}
+\setbeamertemplate{block example begin}{\ReviewBlockBegin{ example}}
+\setbeamertemplate{block example end}{\ReviewBlockEnd}
+
+% Shared layout helpers; edit individual paper content below.
+\newcommand{\en}[1]{\foreignlanguage{english}{#1}}
+\newcommand{\slot}[1]{\textcolor{MutedInk}{[#1]}}
+\newcommand{\labeltext}[1]{\textcolor{ResearchBlue}{\textbf{#1}}}
+\newcommand{\authorsaid}{\textcolor{ResearchBlue}{\textbf{[Σ]}}}
+\newcommand{\ourinference}{\textcolor{AccentCopper}{\textbf{[Ε]}}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\framesources}{}
+\newcommand{\sources}[1]{\gdef\framesources{#1}}
+% A fixed footer reserves real space so source text cannot overlap slide content.
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.6cm,dp=0.13cm,
+    leftskip=\SlideMargin,rightskip=\SlideMargin]{footline}
+    \parbox[b]{\dimexpr\SlideWidth-0.8cm\relax}{\fontsize{7}{8.5}\selectfont
+      \textbf{Πηγές / τεκμηρίωση:} \framesources}%
+    \hfill{\scriptsize\insertframenumber/\inserttotalframenumber}
+  \end{beamercolorbox}}
+
+% PaperContext{stable ID}{group ID}{title}{full bibliographic reference}
+\newcommand{\PaperContext}[4]{%
+  \def\paperID{#1}\def\paperGroup{#2}\def\paperTitle{#3}\def\paperRef{#4}}
+\newcommand{\paperidentity}{%
+  {\small\labeltext{\paperGroup}\enspace\textbf{\paperTitle}\par}
+  {\scriptsize\textcolor{MutedInk}{\paperRef}\par}\vspace{0.12cm}}
+
+% OverviewSlide{what}{problem}{prior observation}{insight/design}
+%              {contributions}{evaluation evidence}{source locators}
+\newcommand{\OverviewSlide}[7]{%
+  \begin{frame}[t]{\paperID\enspace|\enspace Overview \& contributions}
+    \paperidentity
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.49\textwidth}
+        \begin{block}{1--2. Τι κάνει και ποιο πρόβλημα λύνει;}
+          \textbf{Τι κάνει.} #1\par\smallskip
+          \textbf{Πρόβλημα.} #2
+        \end{block}
+        \begin{block}{3. Από την παρατήρηση στη λύση}
+          \textbf{Προηγούμενες δουλειές.} #3\par\smallskip
+          \textbf{Συμπέρασμα $\rightarrow$ σχεδιασμός.} #4
+        \end{block}
+      \end{column}
+      \begin{column}{0.49\textwidth}
+        \begin{block}{Τι προσθέτει στη βιβλιογραφία;}
+          #5
+        \end{block}
+        \begin{block}{Πώς τεκμηριώνεται η συνεισφορά;}
+          #6
+        \end{block}
+      \end{column}
+    \end{columns}
+    \sources{#7}
+  \end{frame}}
+
+% ProcessSlide{global input}{global output}{actual diagram}{ProcessRow rows}
+%             {training/setup}{inference/use}{source locators}
+\newcommand{\ProcessSlide}[7]{%
+  \begin{frame}[t]{\paperID\enspace|\enspace Step-by-step process}
+    \paperidentity
+    {\small
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.49\textwidth}\labeltext{Είσοδος}\enspace #1\end{column}
+      \begin{column}{0.49\textwidth}\labeltext{Έξοδος}\enspace #2\end{column}
+    \end{columns}}
+    \vspace{0.07cm}
+    {\centering #3\par}
+    \vspace{0.08cm}
+    {\footnotesize\renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{@{}P{2.4cm}LLL@{}}
+      \toprule
+      \labeltext{Βήμα / module} & \labeltext{Σήμα εισόδου} &
+      \labeltext{Επεξεργασία} & \labeltext{Σήμα εξόδου}\\
+      \midrule
+      #4
+      \bottomrule
+    \end{tabularx}}
+    \vspace{0.02cm}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.49\textwidth}
+        {\footnotesize\labeltext{Training / προσαρμογή}\par #5}
+      \end{column}
+      \begin{column}{0.49\textwidth}
+        {\footnotesize\labeltext{Inference / εφαρμογή}\par #6}
+      \end{column}
+    \end{columns}
+    \sources{#7}
+  \end{frame}}
+\newcommand{\ProcessRow}[4]{#1 & #2 & #3 & #4\\}
+
+% PLACEHOLDER diagram: replace per paper; each edge names its actual signal.
+\newcommand{\PlaceholderFlow}{%
+  \begin{tikzpicture}[
+    module/.style={draw=ResearchBlue!65,fill=white,rounded corners=1.5pt,line width=0.5pt,
+      minimum height=0.56cm,text width=2.35cm,align=center,font=\footnotesize},
+    flow/.style={-{Stealth[length=1.5mm]},draw=ResearchBlue,line width=0.7pt},
+    sig/.style={font=\scriptsize,text=MutedInk,fill=white,inner sep=1pt}]
+    \node[module] (a) {\slot{Module 1}};
+    \node[module,right=1.0cm of a] (b) {\slot{Module 2}};
+    \node[module,right=1.0cm of b] (c) {\slot{Module 3}};
+    \draw[flow] ([xshift=-1cm]a.west) -- node[sig,above] {$x$} (a.west);
+    \draw[flow] (a) -- node[sig,above] {$z_1$} (b);
+    \draw[flow] (b) -- node[sig,above] {$z_2$} (c);
+    \draw[flow] (c.east) -- node[sig,above] {$y$} ([xshift=1cm]c.east);
+  \end{tikzpicture}}
+
+% LimitationsSlide{LimitationRow rows}{authors' future work}{our next experiment}
+%                 {conditional takeaway}{source locators}
+\newcommand{\LimitationsSlide}[5]{%
+  \begin{frame}[t]{\paperID\enspace|\enspace Limitations: τι και γιατί;}
+    \paperidentity
+    {\footnotesize\authorsaid\ Δήλωση συγγραφέων\quad
+      \ourinference\ Δική μας τεκμηριωμένη εκτίμηση\par}
+    \vspace{0.15cm}
+    {\footnotesize\renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{@{}P{0.6cm}LLL@{}}
+      \toprule
+      & \labeltext{Περιορισμός / κενό} & \labeltext{Γιατί υπάρχει;} &
+      \labeltext{Πότε και τι επηρεάζει;}\\
+      \midrule
+      #1
+      \bottomrule
+    \end{tabularx}}
+    \vspace{0.1cm}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.49\textwidth}
+        \begin{block}{\authorsaid\ Future work του paper}#2\end{block}
+      \end{column}
+      \begin{column}{0.49\textwidth}
+        \begin{block}{\ourinference\ Τι θα ελέγχαμε εμείς;}#3\end{block}
+      \end{column}
+    \end{columns}
+    \vspace{0.10cm}
+    {\small\textbf{Συμπέρασμα υπό προϋποθέσεις:} #4\par}
+    \sources{#5}
+  \end{frame}}
+\newcommand{\LimitationRow}[4]{#1 & #2 & #3 & #4\\}
+
+% --- Additions for this deck (kept separate from the template's shared macros) ---
+\newcommand{\indirect}{\textcolor{MutedInk}{\textbf{[Δ]}}}
+\tikzset{
+  module/.style={draw=ResearchBlue!65,fill=white,rounded corners=1.5pt,line width=0.5pt,
+    minimum height=0.44cm,text width=1.75cm,align=center,font=\scriptsize,inner sep=1.5pt},
+  flow/.style={-{Stealth[length=1.5mm]},draw=ResearchBlue,line width=0.6pt},
+  back/.style={-{Stealth[length=1.5mm]},draw=AccentCopper,line width=0.6pt,dashed},
+  sig/.style={font=\fontsize{6.3}{7}\selectfont,text=MutedInk,fill=white,inner sep=0.8pt}}
+
+\title{Μάζα, κέντρο μάζας και grasping}
+\subtitle{Γιατί η μπανάνα γλιστρά ή μελανιάζει: SOTA για εκτίμηση $m$ / CoM, CoM-aware grasp pose και grip force}
+\author{Konstantinos Spathis}
+\date{18 Νοεμβρίου 2026}
+\hypersetup{pdftitle={Μάζα, κέντρο μάζας και grasping: κριτική βιβλιογραφική ανασκόπηση},
+  pdfauthor={Konstantinos Spathis},pdfsubject={Mass and center-of-mass aware grasping: literature review and research plan}}
+
+\begin{document}
+
+\begin{frame}[plain,t,noframenumbering]
+  \vspace{1.0cm}
+  {\color{AccentCopper}\rule{1.4cm}{1.2pt}\par}
+  \vspace{0.35cm}
+  {\usebeamerfont{title}\inserttitle\par}
+  \vspace{0.25cm}
+  {\fontsize{12.5}{15}\selectfont\insertsubtitle\par}
+  \vspace{0.7cm}
+  {\fontsize{10.5}{13}\selectfont\insertauthor\par}
+  \vspace{0.15cm}
+  {\small\insertdate\par}
+  \vspace{0.75cm}
+  {\small\textcolor{MutedInk}{Κριτική βιβλιογραφική ανασκόπηση · 8 papers σε 4 ομάδες · landscape · πλάνο διάγνωσης}}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Το πρόβλημα: τι ακριβώς πήγε στραβά με την μπανάνα;}
+  \relax
+  {\small Λαβή μπανάνας σε πραγματικό ρομπότ: λάθος \textbf{μάζα} και \textbf{CoM} $\Rightarrow$ μη βέλτιστο grasp pose και grip force.\par}
+  \vspace{0.06cm}
+  {\footnotesize\renewcommand{\arraystretch}{1.06}
+  \begin{tabularx}{\textwidth}{@{}P{2.6cm}LLP{3.3cm}@{}}
+    \toprule
+    \labeltext{Ποσότητα} & \labeltext{Τι καθορίζει} & \labeltext{Από πού την παίρνουν τα SOTA} & \labeltext{Κόστος σφάλματος}\\
+    \midrule
+    Μάζα $m$ & Μεταφορική απαίτηση δύναμης & VLM prior, F/T, diff-sim & $\times1.5$ $\Rightarrow$ +0.5–0.7 N \ourinference\\
+    CoM (διαμήκης θέση) & Μοχλοβραχίονας $d$, ροπή $mgd$ & Σχεδόν πάντα «ομοιόμορφη πυκνότητα» & 1 cm $\Rightarrow$ +3.7 N \ourinference\\
+    $\mu$, ακτίνα επαφής $a$ & Μεταφορική \emph{και} στρεπτική αντοχή & Σταθερά ($\mu{=}1$) ή LLM & $\mu$ φλούδας–pad: δεν βρέθηκε\\
+    Όριο ζημιάς & Μέγιστη επιτρεπτή δύναμη & Class prior, Hertz (μόνο 2026) & Μώλωπας στα 3.3–5.5 N\\
+    \bottomrule
+  \end{tabularx}}
+  \vspace{0.08cm}
+  \begin{block}{\ourinference\ Η ερευνητική ιδέα}
+    Αποτυχία SOTA = (α) αντίληψη, (β) παράμετροι ή (γ) νόμος χωρίς όρο ροπής. Μόνο το (γ) στηρίζει
+    «χρειάζονται φυσικοί νόμοι»· το πείραμα 2$\times$2$\times$2 τα ξεχωρίζει.
+  \end{block}
+  \sources{Κόστη: επόμενη διαφάνεια ($m{=}0.15$ kg, $\mu{=}0.5$, $a{=}6$ mm) \ourinference · Banks \& Joseph 1991 · πηγές SOTA: P01–P08.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Η μηχανική: η ροπή, όχι το βάρος, ορίζει τη δύναμη λαβής}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{block}{Δύναμη $F$ ανά σιαγόνα, 2 επαφές ακτίνας $a$}
+        \textbf{Μεταφορική:}\enspace $F \ge m(g+a_z)/(2\mu)$\par\smallskip
+        \textbf{Στρεπτική} (CoM σε μοχλοβραχίονα $d$): $2c\,\mu a F \ge mgd$\par
+        $c=\tfrac23$ (ομοιόμορφη πίεση) $\Rightarrow F \ge 3mgd/(4\mu a)$\par
+        $c=3\pi/16\approx0.589$ (Hertz)· $c=\tfrac12$ (κωνική)\par\smallskip
+        \textbf{Συνδυασμένη} (ελλειψοειδές limit surface):\par
+        $F \ge \dfrac{mg}{2\mu}\sqrt{1+\left(d/c\,a\right)^{2}}$\par\smallskip
+        {\footnotesize Η στρέψη κυριαρχεί όταν $d>2a/3$. Παραδοχές: πλήρης ολίσθηση, κοινό $\mu$, ίδιες επαφές, οιονεί στατικά.}
+      \end{block}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{\ourinference\ $m{=}0.15$ kg, $\mu{=}0.5$, $a{=}6$ mm}
+        {\footnotesize\renewcommand{\arraystretch}{1.1}
+        \begin{tabularx}{\linewidth}{@{}LP{1.25cm}@{}}
+          \toprule
+          \labeltext{Σενάριο} & \labeltext{$F_{\min}$}\\
+          \midrule
+          Στο CoM, στατικά & 1.47 N\\
+          Συνδυασμένη, $d=1$ cm & 4.0 N\\
+          Συνδυασμένη, $d=3$ cm & 11.1 N\\
+          Συνδυασμένη, $d=5$ cm & 18.5 N\\
+          \midrule
+          Κατώφλι μώλωπα & 3.3–5.5 N\\
+          \bottomrule
+        \end{tabularx}}
+      \end{block}
+      \begin{block}{Τι σημαίνει}
+        \ourinference\ 1 cm σφάλμα CoM $\approx$ +3.7 N· σφάλμα μάζας $\times1.5$ $\approx$ +0.5–0.7 N. Πάνω από το όριο ζημιάς:
+        \textbf{regrasp κοντά στο CoM}, όχι πιο σφιχτά.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{Howe \& Cutkosky, IJRR 1996 · Xydas \& Kao, IJRR 1999 · Gazebo torsional friction ($3\pi/16$) · Waltersson \& Karayiannidis, T-RO 2024 ·
+    Banks \& Joseph 1991 (σφαίρα 8 mm). Παραγωγή και αριθμοί: \ourinference.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Τι ξέρουμε (και τι όχι) για την ίδια την μπανάνα}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Μάζα: η παγίδα του YCB}
+        USDA: 81–152 g βρώσιμο· φλούδα 37–43\% $\Rightarrow$ μεσαία μπανάνα $\approx$185–210 g \ourinference.\par\smallskip
+        YCB \en{011\_banana}: 66 g σε όγκο 171.5 cm$^3$ = 0.385 g/cm$^3$, δηλαδή \textbf{κοίλο ομοίωμα}· prior από YCB
+        υποεκτιμά $\times$2.4–2.7 \ourinference.\par\smallskip
+        Labels: ACRONYM 150 kg/m$^3$· GraspDataGen 1 kg για όλα.
+      \end{block}
+      \begin{block}{Τριβή και ζημιά}
+        $\mu$ φλούδας–pad: \textbf{δεν βρέθηκε}. Σκληρότητα 39.7 $\rightarrow$ 5.4 N (πράσινη $\rightarrow$ υπερώριμη).
+        Μώλωπας: 5.35 $\rightarrow$ 4.3 N σε 1–2 μέρες, 3.31 N στους 30 °C.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Πού είναι το CoM;}
+        \textbf{Καμία δημοσιευμένη μέτρηση.} \ourinference\ Scan YCB, ομοιόμορφη $\rho$: $\approx$9–10 mm προς την κοίλη πλευρά.
+        Ομοιόμορφο τόξο: 14–17 mm· έντονα κυρτή: $\approx$21 mm, δηλαδή \textbf{στον αέρα}.
+      \end{block}
+      \begin{block}{\ourinference\ Τι σημαίνει για τα μοντέλα}
+        Το pivoting το οδηγεί η \textbf{διαμήκης} συνιστώσα (μίσχος έναντι άκρης). «Πιάσε στο CoM» ίσως δεν είναι εφικτό:
+        διάλεξε τον άξονα πλησιέστερα στο CoM και δύναμη για την υπόλοιπη ροπή.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{USDA FDC 173944 · Agrawal et al.\ 2015 · Calli et al., arXiv:1502.03143 · ACRONYM · GraspDataGen · Guevara-Viejó et al.\ 2026 ·
+    Banks \& Joseph 1991. Υπολογισμοί σε mesh και τόξο: \ourinference.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Χάρτης βιβλιογραφίας: από πού έρχεται η φυσική πληροφορία;}
+  \relax
+  {\small\textbf{Κεντρικό ερώτημα:} πώς εκτιμούν τα SOTA μάζα και CoM, και πώς τα μετατρέπουν σε grasp pose και grip force;\par}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{G1\enspace|\enspace Priors από γλώσσα / όραση (L1-prior)}
+        \textbf{P01}\enspace DeliGrasp · 2024\enspace{\footnotesize LLM $\rightarrow m,\mu,k\rightarrow$ δύναμη}\par
+        \textbf{P02}\enspace PhyGrasp · 2024\enspace{\footnotesize φυσική ανά part στα labels}
+      \end{block}
+      \begin{block}{G3\enspace|\enspace Ταυτοποίηση μάζας, νόμοι δύναμης (L1)}
+        \textbf{P05}\enspace D-REX · 2026\enspace{\footnotesize diff-sim $\rightarrow m\rightarrow$ δύναμη}\par
+        \textbf{P06}\enspace Beveridge \& Nayar · 2026\enspace{\footnotesize ελάχιστη δύναμη, φρούτα}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{G2\enspace|\enspace CoM μέσω αλληλεπίδρασης (L4)}
+        \textbf{P03}\enspace Kolamuri et al.\ · 2021\enspace{\footnotesize αφή $\rightarrow$ regrasp}\par
+        \textbf{P04}\enspace U-GRAPH · 2025\enspace{\footnotesize F/T, ενεργή 2η μέτρηση}
+      \end{block}
+      \begin{block}{G4\enspace|\enspace Data-driven 6-DoF detectors (L2)}
+        \textbf{P07}\enspace AnyGrasp · 2023\enspace{\footnotesize stable score από COG}\par
+        \textbf{P08}\enspace GraspGen · 2025\enspace{\footnotesize diffusion + discriminator}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.06cm}
+  {\small\labeltext{Σειρά}\enspace G1 $\rightarrow$ G2 $\rightarrow$ G3 $\rightarrow$ G4\quad
+  \labeltext{Ανά paper}\enspace Overview $\rightarrow$ Process $\rightarrow$ Limitations\par}
+  {\footnotesize \authorsaid\ συγγραφείς\quad \ourinference\ δική μας εκτίμηση\quad \indirect\ μόνο δευτερογενής πηγή / snippet\par}
+  \sources{L1–L4: deck «Μπορεί ένα ρομπότ να μάθει τους νόμους της φυσικής;» (16/11/2026)· «L1-prior»: δική μας υποκατηγορία \ourinference.}
+\end{frame}
+% ============================================================================
+% BEGIN PAPER P01 -- G1: LLM-inferred properties -> grip force
+% ============================================================================
+\PaperContext{P01}{G1}{DeliGrasp: Inferring Object Properties with LLMs for Adaptive Grasp Policies}
+  {W.~Xie, M.~Valentini, J.~Lavering, N.~Correll · \href{https://proceedings.mlr.press/v270/xie25a.html}{CoRL 2024, PMLR 270} ·
+   \href{https://arxiv.org/abs/2403.07832}{arXiv:2403.07832v3}}
+
+\OverviewSlide
+  {Το GPT-4 εκτιμά $m^*,\mu^*,k^*$ από κείμενο· η policy σφίγγει ώσπου $F_c>m^*g/\mu^*$.}
+  {Η LLM-supervised λαβή αγνοεί τη δύναμη και συνθλίβει ευαίσθητα αντικείμενα (§1).}
+  {Ding, Al-Mohammed: custom sensors· σε επαναϋλοποίηση συνθλίβουν το raspberry 0/10 (Tab.~2).}
+  {Τα LLMs ξέρουν ιδιότητες, όχι δυνάμεις $\Rightarrow$ ζητά $m,\mu,k$· άμεσο $F$: 70\% έναντι 80\%.}
+  {\textbf{C1.}\enspace $(m^*,\mu^*,k^*)\rightarrow F_{\min}$ (Eq.~1) + adaptive κλείσιμο με ρεύμα κινητήρα (Alg.~1).\par\smallskip
+   \textbf{C2.}\enspace Benchmark 12 ευαίσθητων αντικειμένων 0.8–900 g (Tab.~1).}
+  {12 αντικ.\ $\times$ 10: \textbf{80.0\%} έναντι 55.0\% του καλύτερου baseline (Tab.~2).
+   Μάζα υπερεκτιμημένη $\times$2.52· με FT + CoT $\times$1.35 (Fig.~5, Tab.~7). Καμία μπανάνα.}
+  {P01: §1–3 σελ.~1–6 · Eq.~1, Alg.~1 σελ.~5 · Tab.~1–2 · Fig.~5 σελ.~8 · Tab.~7 σελ.~15.}
+
+\ProcessSlide
+  {RGB-D, περιγραφή, $F_c$ (ρεύμα).}
+  {$x$, $F_{out}$, $k$· pose από PCA.}
+  {\begin{tikzpicture}
+    \node[module] (n0) {Perception};
+    \node[module,right=0.93cm of n0] (n1) {Descriptor};
+    \node[module,right=0.93cm of n1] (n2) {Coder};
+    \node[module,right=0.93cm of n2] (n3) {Alg.~1};
+    \node[module,right=0.93cm of n3] (n4) {Gripper};
+    \draw[flow] (n0) -- node[sig,above] {$w$} (n1);
+    \draw[flow] (n1) -- node[sig,above] {$m,\mu,k$} (n2);
+    \draw[flow] (n2) -- node[sig,above] {$F_{\min}$} (n3);
+    \draw[flow] (n3) -- node[sig,above] {$x$, $F$} (n4);
+    \draw[flow] ([xshift=-0.85cm]n0.west) -- node[sig,above] {RGB-D} (n0.west);
+    \draw[back] (n4.south) -- ++(0,-0.16) -| node[sig,pos=0.25,below] {$F_c$} (n3.south);
+  \end{tikzpicture}}
+  {\ProcessRow{\textbf{1.} Perception}{RGB-D, περιγραφή}{OWL-ViT, SAM, PCA}{Pose, $w$}
+   \ProcessRow{\textbf{2.} Descriptor}{Περιγραφή, $w$}{GPT-4 (App.~A.3)}{$m^*,\mu^*,k^*$}
+   \ProcessRow{\textbf{3.} Coder}{$m^*,\mu^*,k^*$}{$F_{\min}=m^*g/\mu^*$}{Policy}
+   \ProcessRow{\textbf{4.} Alg.~1}{$F_{\min}$, $F_c$}{Σφίγγει ώσπου $F_c>F_{\min}$}{$x$, $F_{out}$, $k$}}
+  {Zero-shot GPT-4· DG-FT: GPT-3.5 σε PhysObjects. Το $a_{lift}$ αγνοείται (§3.2).}
+  {Perception $\rightarrow$ LLMs (9.98 s) $\rightarrow$ Alg.~1 $\rightarrow$ lift.}
+  {P01: §3 σελ.~3–6 · Eq.~1, Alg.~1 σελ.~5 · App.~A.3–A.5 σελ.~16–21.}
+
+\LimitationsSlide
+  {\LimitationRow{\authorsaid}{Slip από «lever forces» (σελ.~8)}{\ourinference\ $F_{\min}$ χωρίς ροπή}{Toy 7/10 έναντι 10/10 με περισσότερη $F$}
+   \LimitationRow{\ourinference}{Στηρίζεται σε $m$ $\times$2.5}{Σωστή $m$ $\Rightarrow$ περισσότερα slips}{Φρούτα: υπερσυμπίεση}
+   \LimitationRow{\ourinference}{Pose από PCA, χωρίς CoM}{Το LLM δεν αλλάζει θέση}{Μπανάνα: offset $d$, μη ελεγμένο}}
+  {Επαναληπτικές παρατηρήσεις και αλληλεπίδραση· finetuning για OOD (§5).}
+  {Ομοιώματα μπανάνας με έρμα ($d=0\ldots L/3$): ολίσθηση που αυξάνει με το $d$ επιβεβαιώνει.}
+  {αρκεί για συμπαγή, κεντρικά πιασμένα αντικείμενα· όχι για μπανάνα.}
+  {P01: Tab.~2 σελ.~7 · §4 σελ.~7–9 · §5 σελ.~10.}
+% END PAPER P01
+% ============================================================================
+% BEGIN PAPER P02 -- G1: physics-informed multimodal grasping
+% ============================================================================
+\PaperContext{P02}{G1}{PhyGrasp: Generalizing Robotic Grasping with Physics-informed Large Multimodal Models}
+  {D.~Guo, Y.~Xiang, S.~Zhao et al.\ (7 συγγραφείς) · 2024 · venue μη επιβεβαιωμένο ·
+   \href{https://arxiv.org/abs/2402.16836}{arXiv:2402.16836v1}}
+
+\OverviewSlide
+  {Point cloud + περιγραφή υλικών $\rightarrow$ affordance, ζεύγη επαφών· όχι δύναμη.}
+  {Οι detectors αγνοούν υλικό και ευθραυστότητα· τα LLMs δεν βλέπουν 3D (§I).}
+  {GraspNet-1B, AnyGrasp: μόνο σχήμα (§I–II).}
+  {LLM με physics χωρίς 3D $\Rightarrow$ Llama 2 + PointNeXt με γέφυρα (§IV).}
+  {\textbf{C1.}\enspace PhyPartNet: 193\,856 instances, $\rho,\mu$, fragility ανά part (§III).\par\smallskip
+   \textbf{C2.}\enspace Labels από force closure με βαρύτητα στο πραγματικό CoM (Eq.~1).}
+  {Sim top-1: 61.5 / 59.7 έναντι 56.4 / 50.5 του GraspNet (Tab.~I).
+   Real, $n=5$: μπανάνα 0.4 / 0.6 έναντι 0.2 / 0.0 (Tab.~IV).}
+  {P02: §I–II σελ.~1–3 · §III–IV σελ.~3–6 · §V σελ.~6–8, Tab.~I, IV.}
+
+\ProcessSlide
+  {Point cloud 2048 + κείμενο· γνωστό pose.}
+  {Ζεύγη επαφών (top-$k$).}
+  {\begin{tikzpicture}
+    \node[module] (n0) {PointNeXt};
+    \node[module,right=0.93cm of n0] (n1) {Llama 2};
+    \node[module,right=0.93cm of n1] (n2) {Bridge MLP};
+    \node[module,right=0.93cm of n2] (n3) {Heads};
+    \node[module,right=0.93cm of n3] (n4) {Pair select};
+    \draw[flow] (n1) -- node[sig,above] {4096} (n2);
+    \draw[flow] (n2) -- node[sig,above] {$n{\times}131$} (n3);
+    \draw[flow] (n3) -- node[sig,above] {aff., emb.} (n4);
+    \draw[flow] ([xshift=-0.85cm]n0.west) -- node[sig,above] {$n{\times}3$} (n0.west);
+    \draw[flow] (n0.south) -- ++(0,-0.16) -| node[sig,pos=0.25,below] {1024, $n{\times}64$} (n2.south);
+  \end{tikzpicture}}
+  {\ProcessRow{\textbf{1.} Labeler (train)}{Meshes, $\rho,\mu$, CoM}{Force closure (Eq.~1)}{$\pm$ ζεύγη}
+   \ProcessRow{\textbf{2.} Encoders}{Cloud· κείμενο}{PointNeXt· Llama 2}{1024, $n{\times}64$· 4096}
+   \ProcessRow{\textbf{3.} Bridge + heads}{Features, xyz}{MLP, pair classifier}{Affordance, emb.}
+   \ProcessRow{\textbf{4.} Pair select}{Affordance, emb.}{Anchor $\rightarrow$ top-1}{Ζεύγος επαφών}}
+  {Μόνο η γέφυρα εκπαιδεύεται (Eq.~2–6)· οι ιδιότητες υλικών ζουν μόνο στα labels.}
+  {Cloud + κείμενο $\rightarrow$ ζεύγος top-5 $\rightarrow$ FANUC· δύναμη: Δεν αναφέρεται.}
+  {P02: §III-B σελ.~4 · §IV σελ.~5–6, Fig.~3–5 · §V-B1 σελ.~7.}
+
+\LimitationsSlide
+  {\LimitationRow{\authorsaid}{Ασυνήθη σχήματα (§V-C)}{Αγνοεί θέσεις σημείων}{Αποτυχία στο sim (Fig.~7)}
+   \LimitationRow{\ourinference}{Χωρίς grip force· $\varepsilon\ge10$ N}{Δύναμη μόνο στα labels}{Μώλωπας στα 3.3–5.5 N}
+   \LimitationRow{\ourinference}{Banana test: ευθραυστότητα, $n=5$}{Το prompt λέει την απαίτηση}{Όχι τεστ CoM}}
+  {Πιο συγκεκριμένες περιγραφές, καλύτερο part segmentation (§V-C).}
+  {Ομοιώματα με CoM $\pm$3 cm, ουδέτερο prompt: ίδιο ζεύγος και ίδια ολίσθηση επιβεβαιώνουν.}
+  {CoM-aware μόνο όσο το λέει η γλώσσα· prior θέσης, όχι δύναμης.}
+  {P02: §V-B1–C, Fig.~6–7, Tab.~IV · κώδικας dkguo/PhyGrasp (χωρίς data / checkpoints).}
+% END PAPER P02
+% ============================================================================
+% BEGIN PAPER P03 -- G2: tactile rotation -> regrasp towards CoG
+% ============================================================================
+\PaperContext{P03}{G2}{Improving Grasp Stability with Rotation Measurement from Tactile Sensing}
+  {R.~Kolamuri, Z.~Si, Y.~Zhang, A.~Agarwal, W.~Yuan · \href{https://doi.org/10.1109/IROS51168.2021.9636488}{IROS 2021} ·
+   \href{https://arxiv.org/abs/2108.00301}{arXiv:2108.00301v1}}
+
+\OverviewSlide
+  {Περιστροφή από GelSight markers $\rightarrow$ regrasp κατά τον άξονα προς το CoG.}
+  {Λαβή μακριά από το CoG $\Rightarrow$ περιστροφή· τα tactile έργα ανίχνευαν μόνο slip (§I).}
+  {Kanoulas+ 2018, Feng+ 2020: regrasp προς CoM, αλλά με wrist F/T (§II).}
+  {Η ροπή στρίβει το elastomer· η αλλαγή φοράς εγκλωβίζει το CoG (§I, §III-F2).}
+  {\textbf{C1.}\enspace COR με least squares, γωνία, φορά με vote (Eq.~1–4).\par\smallskip
+   \textbf{C2.}\enspace Regrasp bisection: βήμα $0.4L\rightarrow L/6$, $\times0.5$ στην αλλαγή φοράς (§III-F).}
+  {Offline 142 λαβές: σφάλμα γωνίας 3.96°, stable / rotation 94.37\% (§IV-A).
+   Closed loop: \textbf{96.3\%} (105/109) κάτω από 5° (§IV-B). Χωρίς baseline.}
+  {P03: §I–II σελ.~1–2 · §III σελ.~2–5, Eq.~1–4 · §IV σελ.~5–7, Fig.~10–13.}
+
+\ProcessSlide
+  {GelSight (30 fps)· Kinect RGB-D.}
+  {$\theta$, φορά· λαβή $<$ 5°.}
+  {\begin{tikzpicture}
+    \node[module] (n0) {Size $L$};
+    \node[module,right=0.93cm of n0] (n1) {Contact};
+    \node[module,right=0.93cm of n1] (n2) {COR + $\theta$};
+    \node[module,right=0.93cm of n2] (n3) {$\theta >$ 5°;};
+    \node[module,right=0.93cm of n3] (n4) {Regrasp};
+    \draw[flow] (n1) -- node[sig,above] {markers} (n2);
+    \draw[flow] (n2) -- node[sig,above] {$\theta$, φορά} (n3);
+    \draw[flow] (n3) -- node[sig,above] {ναι} (n4);
+    \draw[flow] ([xshift=-0.85cm]n0.west) -- node[sig,above] {RGB-D} (n0.west);
+    \draw[flow] (n0.south) -- ++(0,-0.16) -| node[sig,pos=0.25,below] {$L$, άξονας} (n4.south);
+    \draw[back] (n4.north) -- ++(0,0.16) -| node[sig,pos=0.25,above] {νέα λαβή} (n1.north);
+  \end{tikzpicture}}
+  {\ProcessRow{\textbf{1.} Object size}{Point cloud}{RANSAC, SVD}{$L$, άξονας}
+   \ProcessRow{\textbf{2.} Contact}{GelSight frames}{Mask, SVD (§III-B–C)}{Markers}
+   \ProcessRow{\textbf{3.} COR + $\theta$}{Markers}{LS, $\arccos$, vote}{$\theta$, φορά}
+   \ProcessRow{\textbf{4.} Regrasp}{$\theta$, φορά, $L$}{Βήμα, bisection}{Νέα θέση}}
+  {Καμία μάθηση· thresholds: Δεν αναφέρεται· 5° και βήματα «heuristic».}
+  {Λαβή στο κέντρο, lift, ανάλυση ανά frame· stable 3 s $\Rightarrow$ +3 cm.}
+  {P03: §III σελ.~2–5, Fig.~2–6 · §IV-B σελ.~6–7, Fig.~12.}
+
+\LimitationsSlide
+  {\LimitationRow{\authorsaid}{Υποεκτίμηση μεγάλων γωνιών}{Ολίσθηση, adhesion του gel}{Αποδεδειγμένο offline (§IV-A)}
+   \LimitationRow{\ourinference}{Αναζήτηση σε \emph{ευθύ} άξονα}{Το βήμα ακολουθεί τη χορδή}{Μπανάνα: βήμα έξω από το φρούτο}
+   \LimitationRow{\ourinference}{Σταθερή $F\approx$30–60 N}{Στόχος μόνο η θέση}{Στα $\le$5 N: slip, όχι στρέψη gel}}
+  {Learning-based μέτρηση περιστροφής· ποικίλα σχήματα· multi-fingered χέρια (§V).}
+  {Ομοιώματα με CoM $\pm$1–3 cm, grip 3 / 5 / 30 N: χαμένες περιστροφές στα $\le$5 N επιβεβαιώνουν.}
+  {άκαμπτο, ευθύ αντικείμενο με ισχυρή λαβή: σωστή θέση σε $\approx$1 regrasp.}
+  {P03: §III-F σελ.~4–5 · §IV σελ.~5–7, Fig.~10, 13 · §V σελ.~7.}
+% END PAPER P03
+% ============================================================================
+% BEGIN PAPER P04 -- G2: active F/T estimation of the 3-D CoM
+% ============================================================================
+\PaperContext{P04}{G2}{Learning to Double Guess: An Active Perception Approach for Estimating the …}
+  {S.~Jin, Y.~Mo, W.~Yuan · \href{https://doi.org/10.1109/ICRA55743.2025.11127607}{ICRA 2025} ·
+   \href{https://arxiv.org/abs/2502.02663}{arXiv:2502.02663v2}}
+
+\OverviewSlide
+  {3-D CoM πιασμένου αντικειμένου από wrist F/T, με ενεργά επιλεγμένη 2η μέτρηση.}
+  {Η λύση $r=\tau\times F/|F|^2$ αποτυγχάνει με θόρυβο και slip και δεν βλέπει το $d_z$ (§I).}
+  {Analytical: $z$ αόρατο σε κάθετη λαβή (§V-A)· Hyland '23: μόνο 2-D, με pushing (§II-B).}
+  {Μία μέτρηση δεν αρκεί $\Rightarrow$ 2η orientation· πολλές καλές δράσεις $\Rightarrow$ score (§III-C).}
+  {\textbf{C1.}\enspace BNN (NUTS): F/T + orientation $\rightarrow$ 3-D CoM με $\sigma$ (§III-B).\par\smallskip
+   \textbf{C2.}\enspace ActiveNet + grid για τη 2η περιστροφή· 150 h πραγματικών δεδομένων (§IV-B).}
+  {12 άγνωστα αντικ.\ 43–613 g: 1.47 cm / 7.6\% (ορισμός δεν δίνεται).
+   \ourinference\ Από Tab.~I: 13.5 mm έναντι 18.3 (Analytical)· στο $z$ 7.9 έναντι 13.7 mm.}
+  {P04: §I–II σελ.~1–2 · §III σελ.~2–4, Fig.~3 · §IV-B · §V, Tab.~I–II.}
+
+\ProcessSlide
+  {Wrist F/T (tare)· ήδη πιασμένο.}
+  {CoM $(d_x,d_y,d_z)$ και $\sigma$.}
+  {\begin{tikzpicture}
+    \node[module] (n0) {BNN (1η)};
+    \node[module,right=0.93cm of n0] (n1) {ActiveNet};
+    \node[module,right=0.93cm of n1] (n2) {Περιστροφή};
+    \node[module,right=0.93cm of n2] (n3) {BNN (2η)};
+    \node[module,right=0.93cm of n3] (n4) {Fusion};
+    \draw[flow] (n0) -- node[sig,above] {$\mu_1,\sigma_1$} (n1);
+    \draw[flow] (n1) -- node[sig,above] {$a^*$} (n2);
+    \draw[flow] (n2) -- node[sig,above] {F/T$_2$} (n3);
+    \draw[flow] (n3) -- node[sig,above] {$\mu_2,\sigma_2$} (n4);
+    \draw[flow] ([xshift=-0.85cm]n0.west) -- node[sig,above] {F/T$_1$} (n0.west);
+    \draw[flow] (n0.south) -- ++(0,-0.16) -| node[sig,pos=0.25,below] {$\mu_1,\sigma_1$} (n4.south);
+  \end{tikzpicture}}
+  {\ProcessRow{\textbf{1.} Tare + BNN}{F/T, orientation}{Posterior (NUTS)}{$\mu_1,\sigma_1$}
+   \ProcessRow{\textbf{2.} ActiveNet}{$\mu_1,\sigma_1$, $a$}{$a^*=\arg\min$ score}{$a^*$}
+   \ProcessRow{\textbf{3.} Περιστροφή}{$a^*$}{BNN(F/T$_2$)}{$\mu_2,\sigma_2$}
+   \ProcessRow{\textbf{4.} Fusion}{$\mu_{1,2},\sigma_{1,2}$}{Inverse-variance}{CoM}}
+  {BNN: pretrain $\rightarrow$ NUTS, targets από AprilTags· ActiveNet με BNN frozen.}
+  {Δοσμένη λαβή, 2 μετρήσεις, χωρίς regrasp· εύρος grid: Δεν αναφέρεται.}
+  {P04: §III-A–D σελ.~2–4, Fig.~3 · §IV-B–C σελ.~4.}
+
+\LimitationsSlide
+  {\LimitationRow{\authorsaid}{Δυσκολία με μεγάλα slips (§V-E)}{Το slip δεν μετριέται}{Μπανάνα με ήπια λαβή}
+   \LimitationRow{\authorsaid}{Ελαφριά: 7–12 mm στα 43 g}{Training μόνο 127–585 g}{Μπανάνα 120–200 g: κάτω όριο}
+   \LimitationRow{\ourinference}{Χωρίς baseline least squares}{Atkeson δεν συγκρίνεται}{Κέρδος στο $z$: φυσική ή BNN;}}
+  {Περισσότερες δράσεις· fingertip GelSight για slip (§V-E).}
+  {Ομοιώματα, λαβή $\le$3.3 N, έναντι least squares: σφάλμα $>$10 mm επιβεβαιώνει.}
+  {σε άκαμπτα 127–585 g χωρίς slip: CoM $\approx$1–1.5 cm· για μπανάνα αναπόδεικτο.}
+  {P04: §V-A, §V-D–E σελ.~4–6 · Tab.~I–II · επανυπολογισμός: \ourinference.}
+% END PAPER P04
+% ============================================================================
+% BEGIN PAPER P05 -- G3: differentiable real2sim mass ID -> grip force
+% ============================================================================
+\PaperContext{P05}{G3}{D-REX: Differentiable Real-to-Sim-to-Real Engine for Learning Dexterous Grasping}
+  {H.~Lou, M.~Zhang, H.~Geng et al.\ (12 συγγραφείς) · ICLR 2026 ·
+   \href{https://arxiv.org/abs/2603.01151}{arXiv:2603.01151v1} · κώδικας louhz/D-rex}
+
+\OverviewSlide
+  {Differentiable twin ταυτοποιεί μάζα από ένα push· policy δίνει grip force.}
+  {VLM priors μάζας έξω $\times$1.4–5.1 (Tab.~1)· position-only policies γλιστρούν.}
+  {GradSim: χειροκίνητες δυνάμεις· DexGraspNet 2.0: χωρίς δύναμη (A.6).}
+  {Ίδιες εντολές σε sim και real $\Rightarrow$ trajectory matching (§4.2).}
+  {\textbf{C1.}\enspace Mass ID με differentiable sim από video και εντολές, χωρίς GT μάζα (§4.2).\par\smallskip
+   \textbf{C2.}\enspace Human video $\rightarrow$ demos· policy θέσης + δύναμης υπό συνθήκη μάζας (§4.3–4.4).}
+  {Mass ID: σφάλμα 4.8–12.0\% (Tab.~1). Grasping, 8 αντικ.: 86\% έναντι 76\% (DexGraspNet 2.0, Fig.~7).
+   \ourinference\ Οι \% του Tab.~1 δεν συμφωνούν σε 3 αντικείμενα.}
+  {P05: §1, §4.2–4.4 σελ.~4–7, Eq.~1, 10 · Tab.~1–3 σελ.~7–8 · Fig.~7 σελ.~9 · A.6 σελ.~35.}
+
+\ProcessSlide
+  {Video, human video, push, VLM $m_0$.}
+  {$\hat m$· joints + grip force.}
+  {\begin{tikzpicture}
+    \node[module] (n0) {GS Real2Sim};
+    \node[module,right=0.93cm of n0] (n1) {Mass ID};
+    \node[module,right=0.93cm of n1] (n2) {Retargeting};
+    \node[module,right=0.93cm of n2] (n3) {GraspMLP};
+    \node[module,right=0.93cm of n3] (n4) {LEAP hand};
+    \draw[flow] (n0) -- node[sig,above] {mesh} (n1);
+    \draw[flow] (n2) -- node[sig,above] {$A_t$} (n3);
+    \draw[flow] (n3) -- node[sig,above] {$\hat f$} (n4);
+    \draw[flow] ([xshift=-0.85cm]n0.west) -- node[sig,above] {video} (n0.west);
+    \draw[flow] (n1.south) -- ++(0,-0.16) -| node[sig,pos=0.25,below] {$\hat m$} (n3.south);
+  \end{tikzpicture}}
+  {\ProcessRow{\textbf{1.} GS Real2Sim}{RGB frames}{2DGS $\rightarrow$ mesh}{Mesh, MJCF}
+   \ProcessRow{\textbf{2.} Mass ID}{Mesh, poses, εντολές}{Trajectory matching}{$\hat m$}
+   \ProcessRow{\textbf{3.} Retargeting}{Human video}{HaMeR, MCC-HO}{Demos $A_t$}
+   \ProcessRow{\textbf{4.} GraspMLP}{Vertices, $\hat m$}{$f=mg/n_{active}$ (Eq.~10)}{Joints, $\hat f$}}
+  {Μόνο η $m$ μαθαίνεται· CoM από γεωμετρία· GraspMLP: demos + MuJoCo (Alg.~2).}
+  {Offline twin + mass ID· online $\hat m$ $\rightarrow$ LEAP, open loop.}
+  {P05: §4.1–4.4 σελ.~4–7 · A.2.3–A.2.8 σελ.~22–28 · Alg.~1–2.}
+
+\LimitationsSlide
+  {\LimitationRow{\authorsaid}{Μάζα η μόνη learnable παράμετρος}{Απομόνωση του ρόλου της}{Μη ομοιόμορφα: μη ελεγμένο}
+   \LimitationRow{\ourinference}{CoM = centroid κορυφών (Eq.~12)}{Ίση μάζα ανά vertex}{Μπανάνα: offset αγνοείται}
+   \LimitationRow{\ourinference}{$\hat f$ χωρίς $\mu$ και ροπή}{Eq.~10 vs Alg.~2 ασυνεπή}{Υπο-δύναμη; (Fig.~5)}}
+  {Mass module ως plug-in· τριβή «outside the scope» (A.4).}
+  {Ομοιώματα με CoM $\pm$3 cm: πτώση μόνο στα μετατοπισμένα επιβεβαιώνει.}
+  {για άκαμπτα, ομοιόμορφα αντικείμενα· στη μπανάνα λείπουν CoM, ροπή, όριο μώλωπα.}
+  {P05: A.3.4 σελ.~32 · A.4 σελ.~33–34 · Eq.~10, Alg.~2 σελ.~26 · Fig.~5.}
+% END PAPER P05
+% ============================================================================
+% BEGIN PAPER P06 -- G3: minimal grip force for produce
+% ============================================================================
+\PaperContext{P06}{G3}{How Firm Should a Grasp Be?}
+  {M.~Beveridge, S.~K.~Nayar · CoRL 2026 (arXiv comment) · \href{https://arxiv.org/abs/2610.11221}{arXiv:2610.11221v1} ·
+   dataset Squash, χωρίς κώδικα}
+
+\OverviewSlide
+  {Online $(E,m,\mu,\tau)$ από αφή $\rightarrow$ ελάχιστη grip force στα 250 Hz.}
+  {Στα φρούτα πολλή δύναμη μελανιάζει, λίγη ρίχνει (§1).}
+  {Probing πριν τη λαβή: αργό· slip-reactive: μεγαλύτερο MAE (Tab.~1).}
+  {Στα μαλακά το $A(F)$ μεγαλώνει $\Rightarrow$ Hertz + adhesion αντί για FEA (§3).}
+  {\textbf{C1.}\enspace Squash: 270 instances / 52 κλάσεις (μαζί μπανάνα), μετρημένα $m,E,\mu,\tau$ (§4).\par\smallskip
+   \textbf{C2.}\enspace Likelihood (CNN + CfC) πάνω σε class prior, έλεγχος δύναμης στα 250 Hz (§5–6).}
+  {Real, 29 φρούτα: MAE 0.21 έναντι 0.46 N, επιτυχία 0.97 έναντι 0.72 (Fig.~6e).
+   Μπανάνα: $\approx$1.1 έναντι ελάχιστου $\approx$1.0 N (Fig.~6d).}
+  {P06: §1–3 σελ.~1–4 · §4–5 σελ.~4–6 · Tab.~1 σελ.~7 · Fig.~6 σελ.~8.}
+
+\ProcessSlide
+  {Κλάση· GelSight, load cell.}
+  {$F_{\min}(t)$ ανά σιαγόνα.}
+  {\begin{tikzpicture}
+    \node[module] (n0) {Class prior};
+    \node[module,right=0.93cm of n0] (n1) {Encoder};
+    \node[module,right=0.93cm of n1] (n2) {Likelihood};
+    \node[module,right=0.93cm of n2] (n3) {Force law};
+    \node[module,right=0.93cm of n3] (n4) {PID};
+    \draw[flow] (n1) -- node[sig,above] {$h(t)$} (n2);
+    \draw[flow] (n2) -- node[sig,above] {$\alpha_j$} (n3);
+    \draw[flow] (n3) -- node[sig,above] {$F_{\min}$} (n4);
+    \draw[flow] ([xshift=-0.85cm]n0.west) -- node[sig,above] {κλάση} (n0.west);
+    \draw[flow] (n0.north) -- ++(0,0.16) -| node[sig,pos=0.25,above] {512 $\theta_j$} (n2.north);
+    \draw[back] (n4.south) -- ++(0,-0.16) -| node[sig,pos=0.25,below] {$I(t)$, $F_{load}$} (n1.south);
+  \end{tikzpicture}}
+  {\ProcessRow{\textbf{1.} Class prior}{Κλάση, Squash}{512 δείγματα $\theta_j$}{$\theta_j$}
+   \ProcessRow{\textbf{2.} Encoder + CfC}{$I(t)$, $F_{load}(t)$}{CNN, recurrent}{$h(t)$}
+   \ProcessRow{\textbf{3.} Likelihood}{$h(t)$, $\theta_j$}{softmax$(S_j)$ (Eq.~4)}{$\alpha_j(t)$}
+   \ProcessRow{\textbf{4.} Force law}{$\theta_j$, $\alpha_j$}{$\mu F+\tau A\ge mg$ (Eq.~5)}{$F_{\min}(t)$}}
+  {Squash: ζυγαριά, compression, drop tests· 200k sims, InfoNCE (§S3.2).}
+  {Ανά βήμα (250 Hz): $h\rightarrow\alpha\rightarrow F_{\min}\rightarrow$ PID.}
+  {P06: §3 Eq.~1–2 · §5 Eq.~3–5 σελ.~5–6 · §S3 σελ.~20–22 · §S5 σελ.~24.}
+
+\LimitationsSlide
+  {\LimitationRow{\authorsaid}{Pose εκτός scope· «banana picked up by one end» (§7)}{Pose δεδομένο από planner}{Λαβή από την άκρη: μη ελεγμένη}
+   \LimitationRow{\ourinference}{Κανένας όρος ροπής / CoM (Eq.~5)}{Στο sim πάντα κεντραρισμένο}{$F_{\min}$ ανεξάρτητο του $d$}
+   \LimitationRow{\ourinference}{Fig.~6d: prior $<$ ελάχιστου}{Fig.~8: «overexerts»}{Αντίφαση· $n=1$ στο Fig.~8}}
+  {Poses χωρίς μεγάλες δυνάμεις (μπανάνα από άκρη)· χέρια που «cradle» (§7–8).}
+  {Λαβή σε $d=0$, $L/4$, άκρη: σταθερό $F_{\min}$ ενώ η πραγματική απαίτηση αυξάνει επιβεβαιώνει.}
+  {λαβή κοντά στο CoM, ομοιογενές υλικό: σχεδόν ελάχιστη δύναμη· όχι εκτός CoM.}
+  {P06: §1 σελ.~2 · Eq.~5 · Tab.~1 · Fig.~6d, 8 σελ.~8–9 · §7 σελ.~9 · §S2.2 σελ.~18.}
+% END PAPER P06
+% ============================================================================
+% BEGIN PAPER P07 -- G4: dense detector with a CoG-aware stable score
+% ============================================================================
+\PaperContext{P07}{G4}{AnyGrasp: Robust and Efficient Grasp Perception in Spatial and Temporal Domains}
+  {H.-S.~Fang, C.~Wang, H.~Fang et al.\ · \href{https://doi.org/10.1109/TRO.2023.3281153}{IEEE T-RO 39(5), 2023} ·
+   \href{https://arxiv.org/abs/2212.08333}{arXiv:2212.08333v2} · SDK με license}
+
+\OverviewSlide
+  {Dense 7-DoF λαβές από point cloud με CoG-aware «stable score».}
+  {Γρήγορη, πυκνή, χρονικά συνεπής αντίληψη λαβών σε δυναμικές σκηνές (§I).}
+  {GPD, 6-DOF GraspNet: «several seconds» (§II-A)· Dex-Net 4.0: θέλει ακριβή depth (§III-D).}
+  {Οι άνθρωποι στοχεύουν το COG $\Rightarrow$ head απόστασης από COG (§III-B).}
+  {\textbf{C1.}\enspace GSNet + stable-score head, πραγματικά δεδομένα 144 αντικειμένων (§IV-A–B1).\par\smallskip
+   \textbf{C2.}\enspace Temporal association για tracking λαβών (Eq.~4–7).}
+  {Bin picking: \textbf{93.3\%} έναντι 72.2\% (Dex-Net 4.0) και 93.9\% (άνθρωποι) (Tab.~I).
+   Βαρύ αντικείμενο: slips 16 $\rightarrow$ 11/25 (§VII-B)· $p\approx0.26$ \ourinference.}
+  {P07: §I–III σελ.~1–4 · §IV σελ.~4–7 · Tab.~I σελ.~9 · §VII-B σελ.~13.}
+
+\ProcessSlide
+  {Point cloud μίας όψης.}
+  {$G=[R\ t\ w]$ + score.}
+  {\begin{tikzpicture}
+    \node[module] (n0) {Backbone};
+    \node[module,right=0.93cm of n0] (n1) {Grasp head};
+    \node[module,right=0.93cm of n1] (n2) {Rescore};
+    \node[module,right=0.93cm of n2] (n3) {Association};
+    \node[module,right=0.93cm of n3] (n4) {Planner};
+    \draw[flow] (n0) -- node[sig,above] {seeds} (n1);
+    \draw[flow] (n1) -- node[sig,above] {$s_{st}$} (n2);
+    \draw[flow] (n2) -- node[sig,above] {top-100} (n3);
+    \draw[flow] (n3) -- node[sig,above] {$G^*_t$} (n4);
+    \draw[flow] ([xshift=-0.85cm]n0.west) -- node[sig,above] {cloud} (n0.west);
+    \draw[back] (n4.south) -- ++(0,-0.16) -| node[sig,pos=0.25,below] {νέα όψη} (n0.south);
+  \end{tikzpicture}}
+  {\ProcessRow{\textbf{1.} Backbone}{Point cloud}{Graspness, FPS}{1024 seeds}
+   \ProcessRow{\textbf{2.} Grasp head}{Seeds}{Score, width, $s_{st}$}{Λαβές}
+   \ProcessRow{\textbf{3.} Rescore}{Score, $s_{st}$}{score$\cdot(1-s_{st})$}{$G=[R\ t\ w]$}
+   \ProcessRow{\textbf{4.} Association}{Features}{Cosine (Eq.~6)}{$G^*_t$}}
+  {Labels: force closure ($s=1.1-\mu$)· $s_{st}$ από mesh, ομοιόμορφη πυκνότητα.}
+  {Rescore $\rightarrow$ top-100 $\rightarrow$ planner· tracking 7 Hz· καμία grip force.}
+  {P07: §III-A σελ.~3 · §IV σελ.~4–7 · Alg.~1 · GraspNet-1B §3.3, Eq.~2.}
+
+\LimitationsSlide
+  {\LimitationRow{\authorsaid}{COG: «uniform density» (§IV-A)}{Δεν υπολογίζεται από όραση}{Μη ομοιόμορφη μπανάνα: μη ελεγμένη}
+   \LimitationRow{\authorsaid}{Slip 11/25 και στα ψάρια (§VI-B)}{«small friction in the water»}{Αποτυχία παρά «καλό» pose}
+   \LimitationRow{\ourinference}{Χωρίς $m$, $\mu$, δύναμη}{Κανονικοποιημένο proxy}{Ίδιο score ελαφρύ / βαρύ}}
+  {Tactile slip detection και προσαρμογή μέσα στο χέρι (§VII-E, §VIII).}
+  {Ομοιώματα με έρμα στην άκρη: ίδιο pose από AnyGrasp· ολίσθηση μόνο εκεί επιβεβαιώνει.}
+  {με ομοιόμορφη πυκνότητα το stable score βοηθά λίγο· για μπανάνα δεν δίνει CoM ή δύναμη.}
+  {P07: §IV-A σελ.~4 · §VI-B σελ.~12 · §VII-B σελ.~13 · §VII-E, §VIII σελ.~14.}
+% END PAPER P07
+% ============================================================================
+% BEGIN PAPER P08 -- G4: diffusion grasp generator with on-generator discriminator
+% ============================================================================
+\PaperContext{P08}{G4}{GraspGen: A Diffusion-based Framework for 6-DOF Grasping with On-Generator Training}
+  {A.~Murali, B.~Sundaralingam, Y.-W.~Chao et al.\ (NVIDIA) · ICRA 2026 (κατά README) ·
+   \href{https://arxiv.org/abs/2507.13097}{arXiv:2507.13097v1} · NVIDIA License}
+
+\OverviewSlide
+  {DDPM σε SO(3)$\times\mathbb{R}^3$ παράγει 6-DoF poses· discriminator τα βαθμολογεί.}
+  {Το 6-DoF grasping δεν είναι turnkey: SOTA $<$20\% στο FetchBench (§1).}
+  {SE(3)-DiffusionFields: αργό sampling· αρνητικά ACRONYM χωρίς συγκρούσεις.}
+  {Samples $\neq$ offline κατανομή (Fig.~6) $\Rightarrow$ discriminator στα λάθη τους.}
+  {\textbf{C1.}\enspace On-generator training: AUC 0.947 έναντι 0.886 offline (Alg.~1, Fig.~6).\par\smallskip
+   \textbf{C2.}\enspace Dataset 53.1M grasps, 8515 Objaverse meshes, 3 grippers (§3.3).}
+  {AUC 0.947 έναντι 0.636 (M2T2, Fig.~3)· real 81.3\% έναντι 63.7\% (AnyGrasp, Tab.~1).
+   \ourinference\ Το 0.947 είναι μοντέλο του ACRONYM· με το νέο dataset 0.843 (Fig.~10a).}
+  {P08: §1–3 σελ.~1–5, Alg.~1, Fig.~2–6 · §4 σελ.~5–9, Tab.~1 · Fig.~10.}
+
+\ProcessSlide
+  {Segmented point cloud.}
+  {$B$ poses + score.}
+  {\begin{tikzpicture}
+    \node[module] (n0) {PTv3};
+    \node[module,right=0.93cm of n0] (n1) {Denoiser};
+    \node[module,right=0.93cm of n1] (n2) {Discriminator};
+    \node[module,right=0.93cm of n2] (n3) {Top-K};
+    \node[module,right=0.93cm of n3] (n4) {cuRobo};
+    \draw[flow] (n0) -- node[sig,above] {emb.} (n1);
+    \draw[flow] (n1) -- node[sig,above] {poses} (n2);
+    \draw[flow] (n2) -- node[sig,above] {scores} (n3);
+    \draw[flow] (n3) -- node[sig,above] {top-100} (n4);
+    \draw[flow] ([xshift=-0.85cm]n0.west) -- node[sig,above] {cloud} (n0.west);
+    \draw[flow] (n0.south) -- ++(0,-0.16) -| node[sig,pos=0.25,below] {frozen embedding} (n2.south);
+  \end{tikzpicture}}
+  {\ProcessRow{\textbf{1.} PTv3 encoder}{Point cloud}{Point transformer}{Embedding}
+   \ProcessRow{\textbf{2.} Denoiser}{Θόρυβος, embedding}{10 βήματα, Lie algebra}{Poses}
+   \ProcessRow{\textbf{3.} Discriminator}{Pose, embedding}{MLP, sigmoid}{Score}
+   \ProcessRow{\textbf{4.} Filter}{Scores}{Top-100, cuRobo}{Pose}}
+  {Labels: «shaking» στο Isaac· μάζα, $g$, $\mu$: Δεν αναφέρεται (§3.3).}
+  {Cloud $\rightarrow$ poses $\rightarrow$ score $\rightarrow$ top-100· καμία δύναμη.}
+  {P08: §3.1–3.3 σελ.~3–5, Fig.~2 · §4.5 σελ.~8–9.}
+
+\LimitationsSlide
+  {\LimitationRow{\authorsaid}{Εξάρτηση από segmentation· κουτιά (§5)}{Λίγα box-like δεδομένα}{Μόνο ποιοτικά}
+   \LimitationRow{\ourinference}{Release: 1 kg, χωρίς $g$, $\mu=1$}{Tug τύπου ACRONYM}{Off-CoM: μη ελεγμένο}
+   \LimitationRow{\ourinference}{Καμία έξοδος δύναμης· $n$ άγνωστο}{Μόνο SE(3) pose + score}{Δύναμη στον controller}}
+  {Περισσότερα box-like δεδομένα «in a next version»· για μάζα / CoM: Δεν αναφέρεται (§5).}
+  {Ομοιώματα με βαρίδιο στην άκρη: ίδια poses ενώ η ολίσθηση αυξάνει με το $d$ επιβεβαιώνουν.}
+  {ισχυρός γεωμετρικός generator· για μπανάνα χρειάζονται μάζα / CoM και έλεγχος δύναμης.}
+  {P08: §3.3 · §5 σελ.~9 · Fig.~2, 10 · Tab.~1 · GraspDataGen (release 30/09/2025).}
+% END PAPER P08
+% SYNTHESIS: shared comparison criteria across P01-P08.
+\begin{frame}[t]{Σύνθεση: τι μαθαίνουμε διαβάζοντας τα papers μαζί;}
+  \relax
+  {\small\textbf{Κοινός άξονας:} τι χρειάζεται κάθε μέθοδος για λαβή αντικειμένου με άγνωστη μάζα και CoM.\par}
+  \vspace{0.1cm}
+  {\footnotesize\renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{@{}P{1.35cm}LLL@{}}
+    \toprule
+    \labeltext{Paper} & \labeltext{Τι προσθέτει;} & \labeltext{Τι προϋποθέτει;} & \labeltext{Τι αφήνει ανοιχτό;}\\
+    \midrule
+    P01 / G1 & LLM $m,\mu \rightarrow F=mg/\mu$ & Μάζα στο σημείο λαβής & CoM, ροπή, μετρημένο $\mu$\\
+    P02 / G1 & Φυσική ανά part στα labels & Γνωστό pose, ιδιότητες σε κείμενο & Ρητό $m$ / CoM, δύναμη\\
+    P03 / G2 & Tactile περιστροφή $\rightarrow$ regrasp & Άκαμπτο, ευθύ, ισχυρή λαβή & Δύναμη, κυρτά, εύθραυστα\\
+    P04 / G2 & 3-D CoM από 2 μετρήσεις F/T & Χωρίς slip, 127–585 g & Pose, δύναμη, ελαφριά\\
+    P05 / G3 & Mass ID με diff-sim $\rightarrow$ δύναμη & Rigid, ομοιόμορφη μάζα & CoM, ροπή, closed loop\\
+    P06 / G3 & Ελάχιστη δύναμη (Hertz), online & Δοσμένο pose, ομοιογενές & Ροπή, CoM, επιλογή pose\\
+    P07 / G4 & Stable score από COG & Ομοιόμορφη πυκνότητα & Πραγματικό CoM, δύναμη\\
+    P08 / G4 & Discriminator στα λάθη του & Αρκεί η γεωμετρία & $m$, CoM, δύναμη\\
+    \bottomrule
+  \end{tabularx}}
+  \sources{Γραμμές από τις διαφάνειες Overview / Limitations των P01–P08. Τα αποτελέσματα \textbf{δεν} είναι
+    συγκρίσιμα (διαφορετικά αντικείμενα, grippers, metrics, $n$ = 5–109).}
+\end{frame}
+
+\newcommand{\yes}{\textcolor{ResearchBlue}{\textbf{ναι}}}
+\newcommand{\no}{\textcolor{MutedInk}{όχι}}
+\newcommand{\partly}[1]{\textcolor{AccentCopper}{#1}}
+\begin{frame}[t]{Σύνθεση: κανένα paper δεν καλύπτει και τα πέντε στοιχεία}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.13}
+  \begin{tabularx}{\textwidth}{@{}P{1.0cm}LLLLLP{1.7cm}@{}}
+    \toprule
+    \labeltext{Paper} & \labeltext{Μάζα} & \labeltext{CoM} & \labeltext{Grasp pose} & \labeltext{Grip force} & \labeltext{Όρος ροπής} & \labeltext{Μπανάνα;}\\
+    \midrule
+    P01 & \yes\ (LLM) & \no & \partly{PCA} & \yes\ ($mg/\mu$) & \no & \no\\
+    P02 & \partly{στα labels} & \partly{στα labels} & \yes & \no & \partly{στα labels} & \yes\ ($n=5$)\\
+    P03 & \no & \partly{bracketing} & \partly{1-D} & \no & \partly{γωνία} & \no\\
+    P04 & \no & \yes\ (3-D) & \no & \no & \partly{είσοδος} & \no\\
+    P05 & \yes & \no\ (centroid) & \partly{μερικώς} & \yes\ ($mg/n$) & \no & \no\\
+    P06 & \yes\ (online) & \no & \no & \yes\ (Hertz) & \no & \yes\ (Fig.~6d)\\
+    P07 & \no & \partly{proxy} & \yes & \no & \partly{proxy} & \no\\
+    P08 & \no & \no & \yes & \no & \no & \no\\
+    \bottomrule
+  \end{tabularx}}
+  \vspace{0.12cm}
+  {\small \yes\ = ρητά· \partly{χαλκός} = έμμεσα / μερικώς· \no\ = καθόλου. Η διάκριση φαίνεται και στο κείμενο, όχι μόνο στο χρώμα.\par}
+  \sources{Banana-relevance γραμμές των P01–P08 (locators στις διαφάνειές τους).}
+\end{frame}
+
+\begin{frame}[t]{Σύνθεση: απάντηση στο αρχικό ερευνητικό ερώτημα}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Πού συμφωνούν}
+        Όλα θεωρούν ότι η φυσική χρειάζεται, αλλά κόβουν το πρόβλημα στα δύο: μάζα $\rightarrow$ δύναμη
+        (P01, P05, P06) με μεταφορικό νόμο, ή CoM $\rightarrow$ θέση (P02, P03, P04, P07).
+      \end{block}
+      \begin{block}{Είναι συγκρίσιμα τα ευρήματα;}
+        Όχι: διαφορετικά αντικείμενα, grippers, metrics και $n$ από 5 έως 109. \ourinference\ Αυτό δικαιολογεί
+        κοινό benchmark με την ίδια μπανάνα.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\ourinference\ Τεκμηριωμένο κενό}
+        Κανένα δεν κλείνει CoM $\rightarrow$ pose + δύναμη με όρο ροπής. Το P06 αφήνει ρητά εκτός scope
+        «a banana picked up by one end».
+      \end{block}
+      \begin{block}{\ourinference\ Ποιο πείραμα έχει προτεραιότητα}
+        Το 2$\times$2$\times$2 με oracle γεωμετρία και παραμέτρους: δείχνει αν φταίει η αντίληψη, οι παράμετροι ή ο νόμος.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{P01–P08 (Limitations) · P06 §7 σελ.~9. Ερμηνεία και προτεραιότητα: \ourinference.}
+\end{frame}
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Οι grasp detectors μαθαίνουν από labels χωρίς πραγματική φυσική}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.14}
+  \begin{tabularx}{\textwidth}{@{}P{2.2cm}LLP{2.1cm}@{}}
+    \toprule
+    \labeltext{Detector / dataset} & \labeltext{Βαρύτητα στα labels} & \labeltext{CoM, μάζα, τριβή} & \labeltext{Έξοδος}\\
+    \midrule
+    Dex-Net 2.0 & Robust epsilon· CoM χωρίς δειγματοληψία & «1.0kg centered in the bounding box» & Pose + quality\\
+    Dex-Net 4.0 & Wrench resistance έναντι βαρύτητας & CoM στην κατάσταση, κατανομή όχι στο κείμενο & Pose + quality\\
+    GraspNet-1B & Καμία: force closure, $\mu$ 1.0 $\rightarrow$ 0.1 & Καμία αναφορά σε μάζα / CoM & Pose + πλάτος\\
+    ACRONYM & «gravity is not present» & «uniform density», 150 kg/m$^3$, $\mu{=}1$ & Labels\\
+    PhyGrasp (P02) & Ναι, στο πραγματικό CoM & Πυκνότητα, τριβή ανά part & Ζεύγος επαφών\\
+    \bottomrule
+  \end{tabularx}}
+  \vspace{0.1cm}
+  {\small\ourinference\ Σε force closure, λαβή στην άκρη της μπανάνας παίρνει το ίδιο score με λαβή στη μέση·
+  το «κέντρο του bounding box» του Dex-Net 2.0 πέφτει στην κοίλη πλευρά.\par}
+  \sources{Dex-Net 2.0 arXiv:1703.09312 + api\_defaults.yaml · Dex-Net 4.0, Sci.\ Robot.\ 2019 · GraspNet-1B, CVPR 2020 ·
+    ACRONYM arXiv:2011.09584 · PhyGrasp arXiv:2402.16836.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Μετρημένες αποτυχίες, και ένα σημαντικό αντίβαρο}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.14}
+  \begin{tabularx}{\textwidth}{@{}P{2.6cm}LP{3.6cm}@{}}
+    \toprule
+    \labeltext{Πηγή} & \labeltext{Αποτέλεσμα} & \labeltext{Αιτία κατά τους συγγραφείς}\\
+    \midrule
+    Feng et al.\ 2020 & Dex-Net 4.0: \textbf{0/20} σε σφυρί με βάρη· 49\% έναντι 48\% τυχαίου & «even mass distribution» στα δεδομένα\\
+    GraspLDM & Πολλές αποτυχίες σε λαβές μακριά από το CoM & «reaction torque snaps the object out»\\
+    Xiangli et al.\ 2025 & Φίλτρο CoG (GPT-4o) σε GraspNet: 76\% έναντι 58\% & Μόνο εργαλεία, χωρίς κώδικα\\
+    PhyGrasp (P02) & Μπανάνα 0.4 / 0.6 έναντι 0.2 / 0.0 του GraspNet & $n=5$, prompt με την απαίτηση\\
+    \midrule
+    \textbf{Αντίβαρο}: SceneReplica & Με την πλαστική μπανάνα YCB κυριαρχούν perception και planning· slips $\le$1/7 & \ourinference\ Ελαφρύ, κοίλο ομοίωμα\\
+    \bottomrule
+  \end{tabularx}}
+  \sources{Feng arXiv:2006.00906 · GraspLDM arXiv:2312.11243 · Xiangli arXiv:2507.19242 · PhyGrasp Tab.~IV ·
+    SceneReplica arXiv:2306.15620.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Landscape: τι άλλο υπάρχει ανά στρώμα του προβλήματος}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.14}
+  \begin{tabularx}{\textwidth}{@{}P{2.1cm}LP{4.2cm}@{}}
+    \toprule
+    \labeltext{Στρώμα} & \labeltext{Μέθοδοι και βασικό εύρημα} & \labeltext{Τι λείπει για την μπανάνα}\\
+    \midrule
+    Όραση / γλώσσα & image2mass (CoRL 2017), PhysObjects (ICRA 2024), NeRF2Physics, GaussianProperty (16/16 με δύναμη) & Καμία δεν δίνει CoM· VLM σφάλμα $\approx$150 g\\
+    Αλληλεπίδραση & Atkeson 1986· Nadeau ICRA 2022 (CoM 4.5\%)· Pfaff 2025 (CoM 6.3\%)· SwingBot & Θόρυβος F/T $\approx$ βάρος μπανάνας\\
+    Real2sim / world models & ASID (CoM ράβδου $\rightarrow$ pick, 6/9)· RoboTwin-Phys (−45 έως −55 μονάδες) & Μάζα μη αναγνωρίσιμη χωρίς γνωστή δύναμη\\
+    Δύναμη / ολίσθηση & Romano 2011· Dong et al.\ (περιστροφική slip)· \textbf{Costanzo 2020} (ροπή)· Toskov 2022 & Ροπή μόνο στην Costanzo, σε άκαμπτα\\
+    Force / tactile VLAs & Tactile-VLA, Feel the Force, ForceVLA & Δύναμη ως learned scalar, όχι CoM\\
+    \bottomrule
+  \end{tabularx}}
+  \sources{image2mass PMLR 78 · PhysObjects arXiv:2309.02561 · GaussianProperty arXiv:2412.11258 · PhysCaP arXiv:2608.21031 ·
+    Nadeau arXiv:2203.00830 · Pfaff arXiv:2503.00370 · ASID arXiv:2404.12308 · RoboTwin-Phys arXiv:2609.26292 ·
+    Dong arXiv:1810.13381 · Costanzo T-RO 36(1) · Tactile-VLA arXiv:2507.09160.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Σύνδεση με το deck «νόμοι της φυσικής»: ποιο επίπεδο λύνει τι;}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{@{}P{1.5cm}P{3.0cm}LL@{}}
+    \toprule
+    \labeltext{Επίπεδο} & \labeltext{Papers} & \labeltext{Τι δίνει στην μπανάνα} & \labeltext{Κύριο όριο}\\
+    \midrule
+    L1-prior & P01, P02 & Γρήγορο prior μάζας & Σφάλμα $\times$1.5–2.5, χωρίς CoM\\
+    L1 & PIN-WM, PGRD· P05, P06 & $m$ με ακρίβεια λίγων \% & CoM από ομοιόμορφη γεωμετρία\\
+    L2 & GNS, NeRD· P07, P08 & Ισχυρή αντίληψη & Φυσική μόνο στα labels\\
+    L3 & SINDy, SGA & \ourinference\ Διάγνωση: ποιοι όροι στο $F_{\min}$ & Καμία εφαρμογή σε λαβή\\
+    L4 & Denil, ASID· P03, P04 & CoM από probing & Ασάφεια με CoM στη μέση\\
+    \bottomrule
+  \end{tabularx}}
+  \vspace{0.1cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Αναγνωρισιμότητα}
+        Χωρίς γνωστή δύναμη, μόνο λόγοι ($I/m$, $F/m$) είναι αναγνωρίσιμοι (Fazeli et al.): ένα παθητικό βίντεο δεν δίνει το βάρος.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\ourinference\ Η απάντηση είναι L1 + L4}
+        ASID: CoM «close to the middle … causes ambiguities» (1/3 στο ρομπότ) $\Rightarrow$ probing εκτός κέντρου.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{Deck 16/11/2026 · Fazeli, Tedrake \& Rodriguez 2017 · ASID arXiv:2404.12308 §5.5. Αντιστοίχιση: \ourinference.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Benchmark: τρία στρώματα, το καθένα με δικά του baselines}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.1}
+  \begin{tabularx}{\textwidth}{@{}P{2.9cm}LP{0.75cm}P{3.4cm}@{}}
+    \toprule
+    \labeltext{Μέθοδος} & \labeltext{Ρόλος} & \labeltext{L} & \labeltext{Κώδικας}\\
+    \midrule
+    Contact-GraspNet, GraspGen & Pose χωρίς φυσική· νέα labels ως ablation & L2 & NVlabs (GraspGen: NVIDIA License)\\
+    AnyGrasp & «Μερική φυσική»: COG & L2 & SDK με license\\
+    Dex-Net 4.0 & Διακόπτης CoM (\texttt{sigma\_obj\_com}) & L2 & BerkeleyAutomation\\
+    PhyGrasp & CoM, ευθραυστότητα στα labels & L2 & dkguo, χωρίς data / weights\\
+    DeliGrasp, GaussianProperty & Ιδιότητες $\rightarrow$ δύναμη & L1-p & deligrasp (MIT)· project page\\
+    Static F/T, Nadeau & Κλασικό $m$, CoM & L1 & Atkeson 1986· starslab\\
+    U-GRAPH, Kolamuri & Ενεργό CoM, tactile bracketing & L4 & U-GRAPH: repo· Kolamuri: κανένας\\
+    D-REX, Beveridge \& Nayar & Μάζα $\rightarrow$ δύναμη & L1 & louhz/D-rex· B\&N: μόνο dataset\\
+    Costanzo et al. & Ελάχιστη δύναμη \emph{με} ροπή & L1 & Υλοποίηση από το paper\\
+    \bottomrule
+  \end{tabularx}}
+  \vspace{0.08cm}
+  {\small\textbf{Φθηνότερο physics ablation} \ourinference: GraspDataGen με ρεαλιστική μάζα, βαρύτητα και μετατοπισμένο CoM.\par}
+  \sources{Κατάσταση κώδικα όπως ελέγχθηκε στις 18/11/2026 (GitHub, project pages).}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Πείραμα 2$\times$2$\times$2: νόμος, παράμετροι ή αντίληψη;}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{@{}P{0.7cm}P{2.0cm}P{2.6cm}P{2.9cm}L@{}}
+    \toprule
+    \labeltext{Κελί} & \labeltext{Γεωμετρία} & \labeltext{$m$, CoM, $\mu$} & \labeltext{Νόμος δύναμης} & \labeltext{Τι απομονώνει}\\
+    \midrule
+    A & εκτιμώμενη & εκτιμώμενες & μεταφορικός & Το σημερινό σύστημα\\
+    B & oracle & εκτιμώμενες & μεταφορικός & A − B: αντίληψη\\
+    C & oracle & oracle & μεταφορικός & B − C: παράμετροι\\
+    D & oracle & oracle & \textbf{με ροπή} & C − D: ο νόμος\\
+    \bottomrule
+  \end{tabularx}}
+  \vspace{0.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Αντικείμενα και ground truth}
+        Πραγματικές μπανάνες T1–T9 (ζυγός, CoM με ανάρτηση, 3D scan) και 3D-printed ομοιώματα με CoM $\pm$1–3 cm.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Αποσύνθεση του σφάλματος CoM}
+        $e=(c_{\text{μερική}}-c_{\text{scan}})+(c_{\text{scan}}-c_{\text{μετρ.}})$: αντίληψη + ομοιόμορφη πυκνότητα.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{Σχεδιασμός \ourinference· πρωτόκολλα από Feng arXiv:2006.00906, Ko arXiv:2312.11804, Xiangli arXiv:2507.19242,
+    Guevara-Viejó et al.\ 2026 (T1–T9).}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Υποθέσεις H0–H5: τι προβλέπει η καθεμία και τι τη διαψεύδει}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{@{}P{2.6cm}LL@{}}
+    \toprule
+    \labeltext{Υπόθεση} & \labeltext{Πρόβλεψη αν ισχύει} & \labeltext{Τι τη διαψεύδει}\\
+    \midrule
+    H0 αντίληψη & Η oracle γεωμετρία σβήνει τις αποτυχίες & Ίδιο ποσοστό αποτυχίας με / χωρίς oracle\\
+    H1 CoM = centroid & Επιτυχία πέφτει με την απόσταση CoM–centroid & Centroid εντός $\approx$4 mm, αναισθησία\\
+    H2 μόνο μεταφορικός & Η περιστροφή αυξάνει με το $d$ & $F_{\text{trans}}$ = $F_{\text{comb}}$ σε κάθε $d$\\
+    H3 λείπει η ροπή & $F_{\min}(d)$ ακολουθεί τον συνδυασμένο νόμο & Επίπεδο $F_{\min}$ ως προς $d$\\
+    H4 χωρίς αλληλεπίδραση & F/T ή αφή μειώνουν το διαμήκες σφάλμα & Ίδιο σφάλμα με το vision prior\\
+    H5 χωρίς όριο ζημιάς & Πάνω από το όριο, μόνο regrasp είναι άθικτο & Μώλωπες ασυσχέτιστοι με την πίεση\\
+    \bottomrule
+  \end{tabularx}}
+  \vspace{0.08cm}
+  {\small\textbf{Κανόνας απόφασης} \ourinference: «χρειάζονται φυσικοί νόμοι» μόνο αν διαψευστεί το H0, η αντίθεση C − D είναι
+  σημαντική και ο νόμος με ροπή προβλέπει την ολίσθηση εκτός δείγματος καλύτερα.\par}
+  \sources{Δικός μας σχεδιασμός \ourinference. Νόμοι και σταθερά $c$: διαφάνεια μηχανικής.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Πώς κρίνεται: τεστ νόμου, στατιστική και ψηφιακό δίδυμο}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\ourinference\ Προκαθορισμένο τεστ νόμου}
+        Περιθώριο $M_k = F_{\text{εφαρμ.}} / F_{\text{απαιτ.},k}$ με oracle $(m,d,\mu,a)$ για κάθε νόμο $k$. Νικά όποιος
+        προβλέπει την ολίσθηση εκτός fit (AUROC)· ολίσθηση σχεδόν μόνο όταν $M_k<1$.
+      \end{block}
+      \begin{block}{\ourinference\ Το L3 ως διάγνωση}
+        SINDy στο μετρημένο $F_{\min}$ με βιβλιοθήκη $\{mg,\ mgd,\ mgd^2,\ ma_z\}/\mu$: χρειάζεται όρος του $d$;
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\ourinference\ Στατιστική}
+        50\% $\rightarrow$ 80\% με $\alpha{=}0.05$, ισχύ 0.8: $\approx$39 δοκιμές ανά σκέλος (το $n=5$ του PhyGrasp δεν αρκεί).
+        Mixed-effects logistic regression με τη μπανάνα ως random effect.
+      \end{block}
+      \begin{block}{\ourinference\ Ψηφιακό δίδυμο (MuJoCo)}
+        \texttt{condim=4}, στρεπτικός συντελεστής $\approx\tfrac23\mu a$. Το default \texttt{condim=3} δεν έχει στρεπτική
+        τριβή. Counterfactual replay κάθε αποτυχίας.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \sources{Σχεδιασμός \ourinference· SINDy: Brunton et al., PNAS 2016 · MuJoCo documentation (condim, torsional friction).}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Διορθώσεις σε αρχικές αναφορές}
+  \relax
+  {\footnotesize\renewcommand{\arraystretch}{1.14}
+  \begin{tabularx}{\textwidth}{@{}P{3.8cm}LP{2.05cm}@{}}
+    \toprule
+    \labeltext{Αρχική παραδοχή} & \labeltext{Τι δείχνουν οι πηγές} & \labeltext{Κατάσταση}\\
+    \midrule
+    image2mass στο ICCV 2017 & \textbf{CoRL 2017}, PMLR 78:324–333 & Επαληθευμένο\\
+    Incipient slip: Dong, Yuan, Adelson & \textbf{Dong, Ma, Donlon, Rodriguez}, arXiv:1810.13381 & Επαληθευμένο\\
+    RoboTwin-Phys: «αγνοούν» τη φυσική & Το paper λέει «highly sensitive»· χωρίς ablation ανά ιδιότητα & Επαληθευμένο\\
+    YCB banana ως πρότυπο μάζας & Κοίλο ομοίωμα 66 g· πραγματική ίδιου σχήματος $\approx$160–177 g & Επαλ.\ + \ourinference\\
+    PhyGrasp: τεστ CoM στη μπανάνα & Το challenge είναι ευθραυστότητα (λαβή από τον μίσχο) & Επαληθευμένο\\
+    B\&N: μπανάνα μόνο ποιοτικά & Fig.~6d δίνει δυνάμεις· αντιφάσκει με το Fig.~8 & Επαληθευμένο\\
+    Venues Denil, NeRD & Δεν αναγράφονται στο arXiv· ASID στο ICLR 2024 επιβεβαιώνεται & Μερικώς\\
+    \bottomrule
+  \end{tabularx}}
+  \sources{PMLR v78 · arXiv:1810.13381 · arXiv:2609.26292 · arXiv:1502.03143 · PhyGrasp §V-B1 · Beveridge \& Nayar Fig.~6d, 8 ·
+    ICLR 2024 proceedings.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Συμπέρασμα: λείπει ένας όρος, όχι μια παράμετρος}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Τι δείχνει η βιβλιογραφία}
+        Κανένα σύστημα δεν κλείνει τον βρόχο \textbf{CoM $\rightarrow$ pose + δύναμη} σε πραγματικό ρομπότ. Ο όρος
+        ροπής είναι γνωστός από το 1996–1999 (limit surfaces, soft fingers), αλλά τον χρησιμοποιεί μόνο η γραμμή
+        Costanzo et al., σε άκαμπτα αντικείμενα.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\ourinference\ Τι προτείνουμε}
+        Probing εκτός κέντρου (L4) + πυκνότητα κατά μήκος του skeleton (L1) + δύναμη με ροπή και όριο ζημιάς +
+        περιστροφική incipient slip. Αν C − D = 0, η «λείπουσα φυσική» απορρίπτεται καθαρά, και αυτό είναι επίσης δημοσιεύσιμο.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.12cm}
+  {\small\textbf{Ο μεγαλύτερος μοχλός:} ο λόγος $d/(c\,a)$. Ένα εκατοστό σφάλμα CoM κοστίζει περισσότερο από 50\% σφάλμα μάζας,
+  και φαρδιά, μαλακά pads βοηθούν όσο μια καλύτερη εκτίμηση \ourinference.\par}
+  \sources{Σύνθεση P01–P08 και landscape · Costanzo et al.\ T-RO 2020 · Howe \& Cutkosky 1996 · Xydas \& Kao 1999. Πρόταση: \ourinference.}
+\end{frame}
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Βιβλιογραφία (1/2): τα papers της ανασκόπησης}
+  \relax
+  {\scriptsize\setlength{\parskip}{3.2pt}
+  \textbf{P01}\enspace W.~Xie, M.~Valentini, J.~Lavering, N.~Correll. DeliGrasp: Inferring Object Properties with LLMs for Adaptive Grasp Policies.
+    CoRL 2024, PMLR 270:1290–1309. arXiv:2403.07832\par
+  \textbf{P02}\enspace D.~Guo, Y.~Xiang, S.~Zhao et al. PhyGrasp: Generalizing Robotic Grasping with Physics-informed Large Multimodal Models.
+    arXiv:2402.16836, 2024 (venue μη επιβεβαιωμένο)\par
+  \textbf{P03}\enspace R.~Kolamuri, Z.~Si, Y.~Zhang, A.~Agarwal, W.~Yuan. Improving Grasp Stability with Rotation Measurement from Tactile Sensing.
+    IROS 2021, pp.~6809–6816. DOI 10.1109/IROS51168.2021.9636488. arXiv:2108.00301\par
+  \textbf{P04}\enspace S.~Jin, Y.~Mo, W.~Yuan. Learning to Double Guess: An Active Perception Approach for Estimating the Center of Mass of
+    Arbitrary Objects. ICRA 2025, pp.~5843–5849. DOI 10.1109/ICRA55743.2025.11127607. arXiv:2502.02663\par
+  \textbf{P05}\enspace H.~Lou, M.~Zhang, H.~Geng et al. D-REX: Differentiable Real-to-Sim-to-Real Engine for Learning Dexterous Grasping.
+    ICLR 2026. arXiv:2603.01151\par
+  \textbf{P06}\enspace M.~Beveridge, S.~K.~Nayar. How Firm Should a Grasp Be? CoRL 2026. arXiv:2610.11221\par
+  \textbf{P07}\enspace H.-S.~Fang, C.~Wang, H.~Fang et al. AnyGrasp: Robust and Efficient Grasp Perception in Spatial and Temporal Domains.
+    IEEE T-RO 39(5):3929–3945, 2023. DOI 10.1109/TRO.2023.3281153. arXiv:2212.08333\par
+  \textbf{P08}\enspace A.~Murali, B.~Sundaralingam, Y.-W.~Chao et al. GraspGen: A Diffusion-based Framework for 6-DOF Grasping with
+    On-Generator Training. ICRA 2026 (κατά README). arXiv:2507.13097\par}
+  \sources{Venues: PMLR / Crossref / ICLR proceedings / arXiv comments, έλεγχος 18/11/2026. Επεξήγηση ελέγχου ανά paper στις σημειώσεις
+    research\_notes/…/deck/.}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}[t]{Βιβλιογραφία (2/2): μηχανική, μπανάνα, landscape}
+  \relax
+  {\scriptsize\setlength{\parskip}{2.6pt}
+  \textbf{Μηχανική.} R.~D.~Howe, M.~R.~Cutkosky, Practical force-motion models for sliding manipulation, IJRR 15(6), 1996 ·
+    N.~Xydas, I.~Kao, Modeling of contact mechanics and friction limit surfaces for soft fingers, IJRR 18(9), 1999 ·
+    F.~Waltersson, Y.~Karayiannidis, T-RO 2024, arXiv:2308.01123 · M.~Costanzo, G.~De~Maria, C.~Natale, T-RO 36(1), 2020 ·
+    I.~Goodwin, P.~Jenmalm, R.~Johansson, J.~Neurosci.\ 1998 · J.~Romano et al., T-RO 27(6), 2011 ·
+    S.~Dong, D.~Ma, E.~Donlon, A.~Rodriguez, arXiv:1810.13381\par
+  \textbf{Μπανάνα.} N.~H.~Banks, M.~Joseph, J.~Sci.\ Food Agric.\ 56(3), 1991 · USDA FoodData Central 173944 · Agrawal et al.\ 2015 ·
+    Guevara-Viejó et al., Front.\ Food Sci.\ Technol.\ 2026 · B.~Calli et al., YCB, arXiv:1502.03143\par
+  \textbf{Detectors / labels.} J.~Mahler et al., Dex-Net 2.0, arXiv:1703.09312 · Dex-Net 4.0, Sci.\ Robot.\ 2019 ·
+    H.-S.~Fang et al., GraspNet-1Billion, CVPR 2020 · C.~Eppner et al., ACRONYM, arXiv:2011.09584 ·
+    M.~Sundermeyer et al., Contact-GraspNet, arXiv:2103.14127 · Feng et al., arXiv:2006.00906 · Xiangli et al., arXiv:2507.19242\par
+  \textbf{Landscape.} T.~Standley et al., image2mass, CoRL 2017 · J.~Gao et al., PhysObjects, ICRA 2024 · GaussianProperty, arXiv:2412.11258 ·
+    P.~Nadeau et al., ICRA 2022, arXiv:2203.00830 · N.~Pfaff et al., arXiv:2503.00370 · M.~Memmel et al., ASID, ICLR 2024 ·
+    N.~Fazeli et al.\ 2017 (identifiability) · RoboTwin-Phys, arXiv:2609.26292 · Physics-IQ, arXiv:2501.09038 ·
+    Tactile-VLA, arXiv:2507.09160 · C.~G.~Atkeson, C.~H.~An, J.~M.~Hollerbach, IJRR 5(3), 1986\par}
+  \sources{Πλήρης αναφορά με links: docs/reports/«Μάζα και κέντρο μάζας στο grasping.md».}
+\end{frame}
+
+\end{document}

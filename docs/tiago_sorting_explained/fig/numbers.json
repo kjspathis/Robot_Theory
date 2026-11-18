@@ -1,0 +1,427 @@
+{
+ "cycles": {
+  "apple_2": {
+   "going": 8.12,
+   "open": 9.92,
+   "pregrasp": 11.02,
+   "grasp": 12.02,
+   "closed": 12.82,
+   "lifted": 13.82,
+   "carry": 15.54,
+   "drop": 18.92,
+   "release": 22.28,
+   "released": 23.08,
+   "tilt": 0
+  },
+  "avocado_2": {
+   "going": 24.76,
+   "open": 27.52,
+   "pregrasp": 30.28,
+   "grasp": 31.28,
+   "closed": 32.08,
+   "lifted": 33.08,
+   "carry": 38.42,
+   "drop": 42.52,
+   "release": 45.88,
+   "released": 46.68,
+   "tilt": 0
+  },
+  "peach_1": {
+   "going": 48.36,
+   "open": 53.4,
+   "pregrasp": 55.16,
+   "grasp": 56.16,
+   "closed": 56.96,
+   "lifted": 57.96,
+   "carry": 61.26,
+   "drop": 63.08,
+   "release": 66.44,
+   "released": 67.24,
+   "tilt": 0
+  },
+  "peach_2": {
+   "going": 68.92,
+   "open": 74.12,
+   "pregrasp": 75.94,
+   "grasp": 76.94,
+   "closed": 77.74,
+   "lifted": 78.74,
+   "carry": 82.16,
+   "drop": 87.36,
+   "release": 91.16,
+   "released": 91.96,
+   "tilt": 0
+  },
+  "apple_1": {
+   "going": 93.86,
+   "open": 98.1,
+   "pregrasp": 100.0,
+   "grasp": 101.0,
+   "closed": 101.8,
+   "lifted": 102.8,
+   "carry": 106.4,
+   "drop": 110.64,
+   "release": 113.98,
+   "released": 114.78,
+   "tilt": 0
+  },
+  "avocado_1": {
+   "going": 116.46,
+   "open": 119.94,
+   "pregrasp": 125.48,
+   "grasp": 126.48,
+   "closed": 127.28,
+   "lifted": 128.28,
+   "carry": 139.06,
+   "drop": 142.44,
+   "release": 145.8,
+   "released": 146.6,
+   "tilt": 0
+  },
+  "pepper_1": {
+   "going": 148.28,
+   "open": 152.46,
+   "pregrasp": 155.12,
+   "grasp": 156.12,
+   "closed": 156.92,
+   "lifted": 157.92,
+   "carry": 163.16,
+   "drop": 167.34,
+   "release": 170.68,
+   "released": 171.48,
+   "tilt": 20
+  },
+  "pepper_2": {
+   "going": 173.16,
+   "open": 175.84,
+   "pregrasp": 178.58,
+   "grasp": 179.58,
+   "closed": 180.38,
+   "lifted": 181.38,
+   "carry": 186.7,
+   "drop": 189.38,
+   "release": 192.74,
+   "released": 193.54,
+   "tilt": 20
+  }
+ },
+ "statuses": [
+  [
+   0.002,
+   "looking at the table"
+  ],
+  [
+   1.0020000000000007,
+   "unfolding the arm"
+  ],
+  [
+   6.121999999999548,
+   "driving to the table"
+  ],
+  [
+   8.121999999999382,
+   "going to apple_2"
+  ],
+  [
+   9.921999999999983,
+   "grasping apple_2 (gripper tilted 0 deg)"
+  ],
+  [
+   15.54200000000186,
+   "carrying apple_2 to the light box"
+  ]
+ ],
+ "sim_time": 205.46000000025293,
+ "focal_px": 531.794640141718,
+ "fovy": 45.5,
+ "detections": [
+  {
+   "name": "apple_2",
+   "kind": "apple",
+   "colour": "red",
+   "box": "light_box",
+   "rgb": [
+    133,
+    12,
+    24
+   ],
+   "elong": 1.13,
+   "elongated": false,
+   "pixels": 1831,
+   "err_far_cm": 0.54,
+   "err_close_cm": null,
+   "top_cm": 6.9,
+   "mass": 0.15
+  },
+  {
+   "name": "avocado_2",
+   "kind": "avocado",
+   "colour": "green",
+   "box": "dark_box",
+   "rgb": [
+    32,
+    53,
+    38
+   ],
+   "elong": 1.72,
+   "elongated": true,
+   "pixels": 1492,
+   "err_far_cm": 0.61,
+   "err_close_cm": null,
+   "top_cm": 5.9,
+   "mass": 0.17
+  },
+  {
+   "name": "peach_1",
+   "kind": "peach",
+   "colour": "red",
+   "box": "light_box",
+   "rgb": [
+    208,
+    141,
+    127
+   ],
+   "elong": 1.13,
+   "elongated": false,
+   "pixels": 1539,
+   "err_far_cm": 0.53,
+   "err_close_cm": null,
+   "top_cm": 6.9,
+   "mass": 0.13
+  },
+  {
+   "name": "peach_2",
+   "kind": "peach",
+   "colour": "red",
+   "box": "light_box",
+   "rgb": [
+    204,
+    136,
+    123
+   ],
+   "elong": 1.15,
+   "elongated": false,
+   "pixels": 1523,
+   "err_far_cm": 0.54,
+   "err_close_cm": null,
+   "top_cm": 6.8,
+   "mass": 0.13
+  },
+  {
+   "name": "apple_1",
+   "kind": "apple",
+   "colour": "red",
+   "box": "light_box",
+   "rgb": [
+    131,
+    13,
+    24
+   ],
+   "elong": 1.27,
+   "elongated": false,
+   "pixels": 1406,
+   "err_far_cm": 0.68,
+   "err_close_cm": 0.18,
+   "top_cm": 6.9,
+   "mass": 0.15
+  },
+  {
+   "name": "avocado_1",
+   "kind": "avocado",
+   "colour": "green",
+   "box": "dark_box",
+   "rgb": [
+    32,
+    54,
+    39
+   ],
+   "elong": 1.37,
+   "elongated": true,
+   "pixels": 968,
+   "err_far_cm": 0.77,
+   "err_close_cm": null,
+   "top_cm": 5.9,
+   "mass": 0.17
+  },
+  {
+   "name": "pepper_1",
+   "kind": "pepper",
+   "colour": "green",
+   "box": "dark_box",
+   "rgb": [
+    36,
+    85,
+    27
+   ],
+   "elong": 1.1,
+   "elongated": false,
+   "pixels": 1304,
+   "err_far_cm": 0.93,
+   "err_close_cm": null,
+   "top_cm": 7.8,
+   "mass": 0.12
+  },
+  {
+   "name": "pepper_2",
+   "kind": "pepper",
+   "colour": "green",
+   "box": "dark_box",
+   "rgb": [
+    35,
+    84,
+    26
+   ],
+   "elong": 1.12,
+   "elongated": false,
+   "pixels": 1280,
+   "err_far_cm": 0.97,
+   "err_close_cm": null,
+   "top_cm": 7.8,
+   "mass": 0.12
+  }
+ ],
+ "order": [
+  "apple_2",
+  "avocado_2",
+  "peach_1",
+  "peach_2",
+  "apple_1",
+  "avocado_1",
+  "pepper_1",
+  "pepper_2"
+ ],
+ "slip": {
+  "rot_deg_at_release": 0.40041173020189635,
+  "centre_mm_at_release": 7.8880674430486755,
+  "frac_about_closing_axis": 0.6885346122831403,
+  "lever_x_mm": -7.456023228295233,
+  "lever_y_mm": 4.061402208187787,
+  "lever_z_mm": 1.0915453095496825,
+  "rot_deg_at_carry": 0.06727894314225326,
+  "rot_deg_at_drop": 0.07974679051370097
+ },
+ "force": {
+  "fruit": "apple_2",
+  "mass": 0.15,
+  "mu": 1.5,
+  "fmin": 0.4905,
+  "act_hold_mean": 5.197000000000001,
+  "contact_hold_mean": 5.085244676050945,
+  "contact_hold_max": 6.369229986058839,
+  "open_when_closed_cm": 7.1777823610736045
+ },
+ "motion": {
+  "going": 8.12,
+  "open": 9.92,
+  "pregrasp": 11.02,
+  "grasp": 12.02,
+  "closed": 12.82,
+  "lifted": 13.82,
+  "carry": 15.54,
+  "drop": 18.92,
+  "release": 22.28,
+  "released": 23.08,
+  "tilt": 0
+ },
+ "close_found": {
+  "apple_2": false,
+  "avocado_2": false,
+  "peach_1": false,
+  "peach_2": false,
+  "apple_1": true,
+  "avocado_1": false,
+  "pepper_1": false,
+  "pepper_2": false
+ },
+ "carry": {
+  "t": 18.87200000000039,
+  "tcp_cmd": [
+   0.7700002117216255,
+   0.4849999160833431,
+   1.0997854987568991
+  ],
+  "tcp_real": [
+   0.7993279899849078,
+   0.3821295518117799,
+   1.0400597308302775
+  ],
+  "arm3_cmd": -2.398117462402912,
+  "arm3_real": -2.0008144638419183,
+  "contacts": [
+   [
+    "arm_5_link",
+    "arm_7_link"
+   ],
+   [
+    "arm_5_link",
+    "head_2_link"
+   ]
+  ]
+ },
+ "drift": [
+  {
+   "name": "apple_2",
+   "hold_s": 9.5,
+   "sideways_mm": 7.1,
+   "over_pads_mm": 3.4,
+   "down_mm": 3.3,
+   "pad_mean_N": 5.2
+  },
+  {
+   "name": "avocado_2",
+   "hold_s": 13.8,
+   "sideways_mm": 7.0,
+   "over_pads_mm": 5.0,
+   "down_mm": 4.9,
+   "pad_mean_N": 5.19
+  },
+  {
+   "name": "peach_1",
+   "hold_s": 9.5,
+   "sideways_mm": 4.0,
+   "over_pads_mm": 3.8,
+   "down_mm": 3.8,
+   "pad_mean_N": 5.2
+  },
+  {
+   "name": "peach_2",
+   "hold_s": 13.4,
+   "sideways_mm": 8.8,
+   "over_pads_mm": 7.1,
+   "down_mm": 6.9,
+   "pad_mean_N": 5.2
+  },
+  {
+   "name": "apple_1",
+   "hold_s": 12.2,
+   "sideways_mm": 11.1,
+   "over_pads_mm": 4.1,
+   "down_mm": 4.1,
+   "pad_mean_N": 5.2
+  },
+  {
+   "name": "avocado_1",
+   "hold_s": 18.5,
+   "sideways_mm": 10.4,
+   "over_pads_mm": 14.1,
+   "down_mm": 13.9,
+   "pad_mean_N": 5.38
+  },
+  {
+   "name": "pepper_1",
+   "hold_s": 13.8,
+   "sideways_mm": 7.8,
+   "over_pads_mm": 6.5,
+   "down_mm": 1.6,
+   "pad_mean_N": 5.17
+  },
+  {
+   "name": "pepper_2",
+   "hold_s": 12.4,
+   "sideways_mm": 5.2,
+   "over_pads_mm": 4.9,
+   "down_mm": -2.1,
+   "pad_mean_N": 5.2
+  }
+ ]
+}

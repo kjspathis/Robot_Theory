@@ -180,6 +180,91 @@ core, far below the 20 ms control period.
 * After training, widen `CUBE_XY_RANGE` in `pick_place_env.py` (e.g. x from 0.35 to 0.65) and re-run
   `03c`: what does the network do outside the area the teacher ever showed it?
 
+## Demo 4: TIAGo sorts fruit using its camera (`04_tiago_fruit_sorting.py`)
+
+PAL Robotics' **TIAGo** (a mobile manipulator: wheeled base, lifting torso, 7-joint arm, parallel
+gripper, RGB-D camera in the head) stands in front of a table laid out like
+[the reference photo](img/tiago_table_reference.png). It finds the fruit with its head camera and
+sorts them: **red/pink fruit → light box, green fruit → dark box**.
+
+```bash
+python 1_mujoco/04_tiago_fruit_sorting.py                         # all 8 fruit, ~50 s
+python 1_mujoco/04_tiago_fruit_sorting.py --only green            # only the green ones
+python 1_mujoco/04_tiago_fruit_sorting.py --only apple_2,peach_1  # chosen fruit
+```
+
+| output (`outputs/mujoco/tiago/`) | what you see |
+|---|---|
+| `04_photo_vs_head_camera.png` | the photo next to what TIAGo's head camera sees in simulation |
+| `04_detections.png` | the camera image with each detected fruit, its colour and its target box |
+| `04_sorting.mp4` | overview (left) + head camera (right), played at 3× speed |
+
+Result on this server: **8/8 fruit in the right box**, 205 s simulated in ~45 s. The camera puts
+every fruit within 0.5–1.0 cm of its true position.
+
+**Files.** `tiago_scene.py` builds the world (robot, table, boxes, fruit, room).
+`04_tiago_fruit_sorting.py` is the robot program. It has four layers, like a real robot's software:
+
+1. **Perception** (`HeadCamera`). The head camera renders RGB, depth and segmentation. The
+   segmentation image stands in for an object detector (on a real robot: YOLO, Mask R-CNN, SAM…).
+   Everything else is measured from depth:
+   * each pixel plus its depth becomes a 3-D point (pinhole model: `x = (u − W/2)·z / f`);
+   * the **position** is the centre of the fruit's top "cap". The camera sees only the front of
+     each fruit, but it does see the whole cap, and for a convex object the cap is right above the centre;
+   * the **orientation** comes from PCA of the cap's outline. From the starting view, the avocados come
+     out elongated (ratios 1.37 and 1.72) and all round fruit at most 1.27; the threshold is 1.3;
+   * the **colour** is the mean RGB of the mask: green if G > R, otherwise red.
+2. **Decisions** (`main`). Colour → box. The fruit are picked front to back, so the arm never
+   reaches over fruit it has not picked yet.
+3. **Skills** (`pick`, `place`). A **grasp planner** generates candidates (top-down, then the
+   gripper tilted 20°, 35°, 50° away from the robot) and keeps the first one the **IK** can reach.
+   That is how real grasp planners work: sample candidates, check feasibility. Round fruit may be
+   grasped at any wrist rotation (`free_yaw`). The avocado (9.2 cm long, the gripper opens 9 cm)
+   must be grasped across its short axis. Fruit are dropped with the gripper tilted 35°: at the
+   drop height (1.1 m) that reaches about 0.9 m in front of the robot, against about 0.6 m pointing straight down.
+4. **Motions** (`Tiago`). Base, head and arm moves with smooth (minimum-jerk) profiles on position
+   servos, the same as demo 2. `look_at` points the head at a point with a few Newton steps.
+
+**How the scene matches the photo.** TIAGo's head camera was placed so that the table edges fall
+where they are in the photo: 0.67 m from the table, torso fully up, head tilted −0.625 rad. That
+was found by projecting the table corners into the camera for a grid of distances and tilts and
+picking the best match. Then each fruit's pixel in the photo was **back-projected** through that
+camera onto the table plane, which gives its position on the table. The simulated view uses the
+photo's aspect ratio (1.43:1).
+
+**Changes to Menagerie's TIAGo, and why** (in `tiago_scene.build`)
+* **Base:** the free joint and the wheels are replaced by a planar joint (x, y, yaw) on position
+  servos. The real robot drives its two wheels through a navigation stack; here we command the
+  base pose directly, a common simplification for manipulation demos.
+* **Gravity compensation** on torso, head and arm, as TIAGo's own controllers do.
+* **Finger pads:** the finger meshes are L-shaped, and MuJoCo collides meshes through their
+  **convex hull**. The hull would fill the space between the fingers: with the gripper fully
+  open, the gap at the middle of the pads would be 6.6 cm instead of 9 cm. So the meshes are only
+  drawn, and each finger gets an invisible box exactly where its pad is. Menagerie does the same
+  for the Panda's fingertips.
+
+**What went wrong while building it (instructive)**
+* **IK from a single starting point** found no grasp for most fruit. TIAGo's arm has joint limits
+  that stop damped least squares, and from a far-away start one run succeeds only about 1 time in
+  5. Fix: **random restarts** (up to 60), keeping the solution closest to the current arm.
+  Also, a "stay near home" posture term combined with joint-limit clipping blocked convergence
+  completely (0/20), so it is only used for the first, local attempt.
+* **A fixed wrist rotation** made poses unreachable that are easy with a free one. TIAGo's
+  shoulder turns one way only (0 … 2.75 rad). So `free_yaw` is used wherever the wrist rotation
+  doesn't matter.
+* **The folded arm hit the table.** In the "home" pose TIAGo's elbow sticks out low in front, and
+  it hit the table edge while the base drove up. Fix: unfold the arm into the carry pose first,
+  then approach.
+* **Fruit flew away.** A fast joint-space swing (1.5 s) flung three of the eight fruit off the
+  table: the gripper holds with only ~5 N per finger. Fix: joint moves are timed from a speed
+  limit, halved while carrying (0.5 rad/s).
+
+**Things to try**
+* Change the sorting rule `BOX_FOR_COLOUR`, or sort by size (`det["top"]`) instead of colour.
+* Shuffle the fruit in `tiago_scene.FRUITS` and check that perception still finds them.
+* Make the gripper weaker (`forcerange` of the finger actuators) or the joint speed higher: when does fruit start to slip?
+* Remove the re-detection from close by (`closer, _ = camera.detect(data)` in `main`): do the grasps get worse?
+
 ---
 
 ## MuJoCo API cheat-sheet
